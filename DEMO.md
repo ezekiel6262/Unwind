@@ -1,19 +1,27 @@
-# Unwind | Long Tail demo
+# Unwind | Sample wallet walkthrough
 
-[Try the example wallet](https://unwind-ten.vercel.app/app) · [Explore the Index](https://unwind-ten.vercel.app/markets) · [Methodology](https://unwind-ten.vercel.app/method)
+[Check a live quote](https://unwind-ten.vercel.app/) · [Analyse a public wallet](https://unwind-ten.vercel.app/app) · [Explore the Index](https://unwind-ten.vercel.app/markets)
 
-**How much of your Solana wallet can you actually sell?** Unwind compares the displayed value of a position with the USDC a route quotes for that specific quantity.
+The following examples use an [illustrative wallet](handoff/fixtures/example-wallet.json) with fictional tokens. The screenshots show a development build. The live site starts with a blank wallet form. It never substitutes this portfolio if an address is missing or a provider fails.
 
-## A two-minute walkthrough
+## What can the holder sell?
 
-1. **0–20 seconds.** Open the example wallet. The $253,000 displayed value includes $8,000 with no route. Of the remaining $245,000, quoted proceeds total $116,685. The $128,315 gap measures the difference on covered positions. The score is 48 after rounding.
-2. **20–45 seconds.** Open [Why](https://unwind-ten.vercel.app/app?tab=why). For Token A select 25%, then All of it. A $30,000 sale keeps about 65%. Selling the entire $120,000 position keeps about 31%. The example uses a model. Live curves interpolate between Jupiter quote sizes.
-3. **45–65 seconds.** In [What if](https://unwind-ten.vercel.app/app?tab=whatif), choose Market panic. The simulated result combines falling prices, less depth and competing sales. In [Cash](https://unwind-ten.vercel.app/app?tab=cash), review the $10,000 example. Existing USDC covers the target.
-4. **65–100 seconds.** Open the Index at $10,000. CoinGecko supplies prices and trending pools. Jupiter supplies independent sell quotes. Expand a row and open its history. Radar flags a recovery decline of at least two percentage points when the absolute price change is at most 1% across two hourly samples. If readings are missing, explain the waiting state.
-5. **100–120 seconds.** Open [Ghost Gains](https://unwind-ten.vercel.app/app/example/tools/ghost). Compare paper and quoted profit at the same cost basis. Close by inviting the viewer to try their public Solana address.
+The wallet displays $253,000. Token C has no available route, so we set aside its $8,000 reference value. The remaining positions cover $245,000 and return $116,685 in quoted proceeds. That leaves a $128,315 gap on covered positions. Dividing proceeds by covered value gives a rounded score of 48.
 
-## What makes the comparison useful
+![Sample portfolio breakdown](screens/app1440.png)
 
-A price chart tracks the market price. A swap preview answers one trade request. Unwind shows how position size changes recovery across a wallet, distinguishes missing routes from losses and tracks the same sale size over time. A trader can inspect which holding drives the gap before choosing whether to reduce the sale size.
+## Why does the sale size matter?
 
-Quotes expire after 30 seconds. Actual execution, fees, simultaneous sales and shared liquidity can change the outcome. The example wallet is illustrative. Radar thresholds are screening rules with limited history. Unwind does not execute sales.
+Token A accounts for most of the gap. Selling a quarter of the holding, worth $30,000 on screen, keeps about 65% in this model. Selling the full $120,000 keeps about 31%. Live wallet curves interpolate between Jupiter quotes at different sizes.
+
+![Illustrative sale-size curve](screens/app-why1440.png)
+
+## How would you use the result?
+
+- **Stress testing.** In the Market panic scenario, competing sales, lower prices and reduced liquidity bring modeled proceeds down to about $63,000.
+- **Cash planning.** If the holder needs $10,000, the $15,000 USDC balance already covers the target. Selling Token A is unnecessary.
+- **Ghost Gains.** Enter the cost basis of covered positions to compare paper profit with profit at quoted proceeds.
+
+## Try the live product
+
+Choose a token and sale amount on the homepage to request a quote. For portfolio analysis, enter a public Solana address or connect a wallet. The Index compares equal-sized sales across tokens. Open a row for hourly history and Radar. Missing quotes are excluded. Independent quotes expire after 30 seconds. Fees, rerouting and shared pools can affect actual execution. Unwind never submits trades.

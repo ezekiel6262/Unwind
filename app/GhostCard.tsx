@@ -39,14 +39,7 @@ export function GhostCard({
       c.font = "600 " + size + "px monospace";
       c.fillText(t, x, y, width);
     }
-    line(
-      "UNWIND   /   " +
-        (p.wallet === "EXAMPLE" ? "ILLUSTRATIVE EXAMPLE" : "QUOTED SNAPSHOT"),
-      65,
-      85,
-      29,
-      "#b5ff63",
-    );
+    line("UNWIND   /   " + "QUOTED SNAPSHOT", 65, 85, 29, "#b5ff63");
     line(+p.liquidityGap >= 0 ? "Ghost gains" : "Quote premium", 65, 183, 48);
     line(usd(Math.abs(+p.liquidityGap)), 65, 310, 106, "#b5ff63");
     values.forEach(([k, v], i) => {

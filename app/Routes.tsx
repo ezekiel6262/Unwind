@@ -38,7 +38,7 @@ export function Volume({ h, share }: { h: Holding; share: number }) {
       ) : null}
       <div className="caption">
         {h.pool ? (
-          "Example data"
+          "Volume from pool data"
         ) : (
           <>
             Volume provided by <a href="https://www.coingecko.com">CoinGecko</a>
@@ -148,8 +148,7 @@ function Compare({ h, now }: { h: Holding; now: number }) {
   );
 }
 export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
-  const demo = p.wallet === "EXAMPLE";
-  const { groups, eligible, share, affected } = exposure(p.holdings, demo);
+  const { groups, eligible, share, affected } = exposure(p.holdings);
   const [id, pick] = useState("");
   const selected = eligible.find((h) => h.mint === id) || eligible[0];
   if (!groups.length)
@@ -157,14 +156,12 @@ export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
   return (
     <div className="cards">
       <section className="card">
-        <span className="eyebrow">
-          {demo ? "Example venue overlap" : "Shared pool exposure"}
-        </span>
+        <span className="eyebrow">Shared pool exposure</span>
         <div className={"big " + (share ? "amber" : "green")}>{pct(share)}</div>
         <p>
-          {usd(affected)} of quoted swaps touch {demo ? "a venue" : "a pool"}{" "}
-          used by at least two holdings. Each holding counts once, even for
-          split routes. This measures exposure, not expected loss.
+          {usd(affected)} of quoted swaps touch a pool used by at least two
+          holdings. Each holding counts once, even for split routes. This
+          measures exposure, not expected loss.
         </p>
         <div className="bar">
           <i style={{ width: pct(share), background: "#ffb547" }} />
@@ -173,17 +170,13 @@ export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
           <div className="rule" key={key}>
             <div className="between">
               <span className="num">
-                {demo ? (
-                  key
-                ) : (
-                  <a
-                    href={"https://explorer.solana.com/address/" + key}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {key.slice(0, 6)}…{key.slice(-5)} ↗
-                  </a>
-                )}
+                <a
+                  href={"https://explorer.solana.com/address/" + key}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {key.slice(0, 6)}…{key.slice(-5)} ↗
+                </a>
               </span>
               <span className={list.length > 1 ? "amber" : "caption"}>
                 {list.length > 1 ? "Shared" : "Single position"}
@@ -192,7 +185,7 @@ export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
             {list.map((h) => h.symbol).join(" + ")}
           </div>
         ))}
-        <Sequential eligible={eligible} demo={demo} />
+        <Sequential eligible={eligible} />
         <Source />
       </section>
       <section className="stack" style={{ alignContent: "start" }}>
@@ -212,35 +205,21 @@ export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
           <p>{selected.quote!.venues.join(" · ")}</p>
           <Fact title="Quoted proceeds" value={usd(selected.quote!.proceeds)} />
         </div>
-        {demo ? (
-          <p>
-            These examples show venue names only. Two positions on one exchange
-            can use different pools. Analyse a live wallet to test alternate
-            routes.
-          </p>
-        ) : (
-          selected.quote!.venues.length > 0 && (
-            <Compare h={selected} key={selected.mint} now={now} />
-          )
+        {selected.quote!.venues.length > 0 && (
+          <Compare h={selected} key={selected.mint} now={now} />
         )}
       </section>
     </div>
   );
 }
-function Sequential({
-  eligible,
-  demo,
-}: {
-  eligible: Holding[];
-  demo: boolean;
-}) {
+function Sequential({ eligible }: { eligible: Holding[] }) {
   const [reverse, toggle] = useState(false),
     [multiple, depth] = useState(5);
   const groups = new Map<string, Holding[]>();
   for (const h of eligible) {
     const q = h.quote!;
-    if (!demo && q.route.filter((m) => m === "USDC").length !== 1) continue;
-    const key = demo ? q.venues.at(-1) : q.pools?.at(-1);
+    if (q.route.filter((m) => m === "USDC").length !== 1) continue;
+    const key = q.pools?.at(-1);
     if (key) groups.set(key, [...(groups.get(key) || []), h]);
   }
   const shared = [...groups].filter(([, rows]) => rows.length > 1);
@@ -256,9 +235,6 @@ function Sequential({
       ) : (
         <>
           <p>
-            {demo
-              ? "Example only. Assume the two Orca routes end in one pool. "
-              : ""}
             Model each shared final pool with a hypothetical USDC reserve.
             Earlier sales reduce the next seller’s proceeds. This ignores
             refill, rerouting and upstream effects.

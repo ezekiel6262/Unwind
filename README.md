@@ -4,7 +4,7 @@ Read-only Solana portfolio analysis for the CoinGecko Long Tail Trading & Financ
 
 ## Run locally
 
-Use Node 24 and npm. Run `npm ci`, copy .env.example to .env.local, then run `npm run dev`. Open http://localhost:3000/app for the labelled example. No credentials are needed for the example. Routes include /, /method, /app/{address}?tab=why and /app/{address}/tools/check.
+Use Node 24 and npm. Run `npm ci`, copy .env.example to .env.local, then run `npm run dev`. Open http://localhost:3000/app to connect a wallet or enter a public address. The [sample walkthrough](DEMO.md) is available in the docs only. Routes include /, /method, /app/{address}?tab=why and /app/{address}/tools/check.
 
 Set SOLANA_RPC_URL to a mainnet RPC endpoint allowing getAccountInfo and getTokenAccountsByOwner, for instance a Helius endpoint. Set COINGECKO_PRO_KEY for Analyst access or COINGECKO_DEMO_KEY for the Demo API. Set JUPITER_API_KEY for Jupiter Swap v1 quotes. Restart after changing environment variables. The public fallbacks can be blocked or throttled. Do not commit secrets.
 
@@ -26,19 +26,19 @@ No trades, private keys, guaranteed proceeds or paid subscriptions. Printed rece
 
 Run `npm test` and `npm run build`. Start the production build with `npm start -- -p 3001` then run `npm run smoke` in a separate terminal. Set CHROMIUM_PATH if Chromium is not installed at /usr/bin/chromium. Screenshots go into screens/. Unit tests mock external providers. Check a known funded public address with configured providers and compare a matching raw amount against Jupiter before presenting live results.
 
-[Desktop home](screens/home1440.png) · [Phone home](screens/home390.png) · [Portfolio](screens/app1440.png) · [Phone fingerprint](screens/app-why390.png)
+[Live homepage](https://unwind-ten.vercel.app/) · [Sample portfolio and fingerprint](DEMO.md)
 
 ## Audit and live checks
 
-Crowded Exit groups active routes by Jupiter pool address. A holding is counted once if it touches any pool shared with another holding. The percentage is the share of non-cash quoted proceeds exposed to overlap, not a loss estimate or the amount routed through that pool. Compare without a venue requests two new quotes at the same size, one excluding the chosen venue. A missing alternative is distinct from a provider error. The example only illustrates venue overlap.
+Crowded Exit groups active routes by Jupiter pool address. A holding is counted once if it touches any pool shared with another holding. The percentage is the share of non-cash quoted proceeds exposed to overlap, not a loss estimate or the amount routed through that pool. Compare without a venue requests two new quotes at the same size, one excluding the chosen venue. A missing alternative is distinct from a provider error.
 
 The exit planner uses reported CoinGecko 24h token volume as a participation assumption. Exit proceeds, stress scenarios and cash suggestions remain models. Token Check uses independent buy and sell quotes. Portfolio coverage excludes holdings without reference prices, so check the count of quoted holdings as well.
 
-For a live test, choose a public wallet with SOL and a tradable position and run `AUDIT_WALLET=address node audit.mjs` against the local production build. This calls real providers and consumes quota. Set TEST_PORT to override port 3001. Set SCREENSHOTS=1 to regenerate example screenshots during the offline smoke run.
+For a live test, choose a public wallet with SOL and a tradable position and run `AUDIT_WALLET=address node audit.mjs` against the local production build. This calls real providers and consumes quota. Set TEST_PORT to override port 3001. Set SCREENSHOTS=1 to capture test screenshots during the offline smoke run.
 
 ## Liquidity Passport
 
-Open Receipt for a live wallet. Prepare a new independent quote snapshot and approve the exact message in a compatible Solana wallet that supports message signing. Wallet connection alone does not authorize a receipt. The example remains print-only. The threshold view withholds the wallet address and exact proceeds from the recipient. Full and selected-asset disclosures show the public address. Never share the URL with anyone who should not see the statement.
+Open Receipt for a live wallet. Prepare a new independent quote snapshot and approve the exact message in a compatible Solana wallet that supports message signing. Wallet connection alone does not authorize a receipt. The threshold view withholds the wallet address and exact proceeds from the recipient. Full and selected-asset disclosures show the public address. Never share the URL with anyone who should not see the statement.
 
 The Supabase function fetches the production Unwind portfolio endpoint itself. It binds a canonical SHA-256 snapshot hash, wallet, expiry and one-time nonce into the signed text. It checks the Ed25519 signature at publication and read time. Only the digest of a random 256-bit link token is stored. The verifier at /r accepts a URL fragment so navigation does not send the token in the request path. Verification is an explicit POST, and an atomic conditional update consumes a one-time view. Receipts are historical snapshots and cannot guarantee future execution. No transaction is signed.
 
@@ -50,7 +50,7 @@ Run npm test for isolated signature and storage tests. With the local build on p
 
 ## Liquidity Guardian
 
-Open Worth, select Liquidity Guardian and start monitoring a public wallet. No signature is needed. The example at /app/example/tools/watch uses simulated observations. A private 256-bit management token remains in browser storage. Sharing a wallet URL does not grant access to a monitor. Clearing browser storage loses access to that monitor. Stop monitoring to delete its data immediately, or let the seven-day pilot expire. Read markers are local. Alerts are in-app only.
+Open Worth, select Liquidity Guardian and start monitoring a public wallet. No signature is needed. A private 256-bit management token remains in browser storage. Sharing a wallet URL does not grant access to a monitor. Clearing browser storage loses access to that monitor. Stop monitoring to delete its data immediately, or let the seven-day pilot expire. Read markers are local. Alerts are in-app only.
 
 The Supabase cron task checks for due monitors every five minutes and processes at most one per tick. No outbound request is sent without a due monitor. Each monitor is due approximately every six hours. A database trigger caps the pilot at ten active monitors. The edge worker consumes a single-use ticket and checks the existing portfolio endpoint. Stored data includes the public address, thresholds, current comparison positions, up to 30 aggregate observations and up to 60 events. Direct anon and authenticated table access is revoked. The scheduler removes expired records.
 

@@ -8,7 +8,7 @@ import type {
   PortfolioAssessment as Portfolio,
   Holding,
 } from "../handoff/logic/types";
-import { impliedDepth, scoreBand, valueKept } from "../handoff/logic/model";
+import { scoreBand } from "../handoff/logic/model";
 import { meta } from "./meta";
 export const usd = (v: number | string | null | undefined) =>
   v == null
@@ -263,7 +263,7 @@ function History({ p }: Props) {
   const [points, set] = useState<Portfolio[]>([]),
     [days, range] = useState(30);
   useEffect(() => {
-    if (p.wallet === "EXAMPLE" || !+p.coveredMarketValue) return;
+    if (!+p.coveredMarketValue) return;
     try {
       const key = "history:" + p.wallet;
       const old: Portfolio[] = JSON.parse(localStorage.getItem(key) || "[]");
@@ -364,10 +364,7 @@ export function Why({
 }: Props & { mint: string | null; now: number }) {
   const choices = p.holdings.filter((h) => h.quote && !h.isStable);
   const [id, set] = useState(mint || "");
-  const h =
-    choices.find((h) => h.mint === id) ||
-    choices.find((h) => h.symbol === "TOKEN A") ||
-    choices[0];
+  const h = choices.find((h) => h.mint === id) || choices[0];
   if (!h) return <p>No quoted non-cash positions available.</p>;
   return (
     <>
@@ -383,22 +380,18 @@ export function Why({
           </button>
         ))}
       </div>
-      <Curve key={h.mint} h={h} demo={p.wallet === "EXAMPLE"} now={now} />
+      <Curve key={h.mint} h={h} now={now} />
     </>
   );
 }
-function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
+function Curve({ h, now }: { h: Holding; now: number }) {
   const [v, set] = useState(1000),
     [result, save] = useState<Result>(),
     [error, fail] = useState("");
   const V = Number(h.marketValue),
     lo = Math.min(100, V / 10),
-    L = Math.log(V / lo),
-    depth = impliedDepth(V, Number(h.quote!.proceeds));
-  const sizes = Array.from(
-    { length: demo ? 49 : 8 },
-    (_, i) => lo * Math.exp((L * i) / (demo ? 48 : 7)),
-  );
+    L = Math.log(V / lo);
+  const sizes = Array.from({ length: 8 }, (_, i) => lo * Math.exp((L * i) / 7));
   const raw = sizes.map((n, i) =>
     i === sizes.length - 1
       ? h.rawAmount
@@ -409,7 +402,6 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
   );
   const [attempt, retry] = useState(0);
   useEffect(() => {
-    if (demo) return;
     let active = true;
     const unique = [...new Set(raw)];
     loadQuotes(h.mint, unique)
@@ -427,7 +419,7 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
       active = false;
     };
   }, [attempt]);
-  if (!demo && !result)
+  if (!result)
     return error ? (
       <div className="alertbox between" role="alert">
         {error}
@@ -443,17 +435,15 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
     ) : (
       <p aria-live="polite">Checking sale sizes with Jupiter…</p>
     );
-  if (!demo && new Set(raw).size < 2)
+  if (new Set(raw).size < 2)
     return (
       <p>
         This holding is too small to split into different sale sizes. Full
         quote: {usd(result!.quotes.at(-1)!.proceeds)}
       </p>
     );
-  const ratios = sizes.map((s, i) =>
-    demo
-      ? valueKept(depth, s)
-      : +result!.quotes[i].proceeds / ((+raw[i] / +h.rawAmount) * V),
+  const ratios = sizes.map(
+    (s, i) => +result!.quotes[i].proceeds / ((+raw[i] / +h.rawAmount) * V),
   );
   const t = v / 1000,
     index = t * (ratios.length - 1),
@@ -508,11 +498,9 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
           />
         </div>
         <p>
-          {demo
-            ? "Example model"
-            : age >= 30
-              ? "Expired snapshot"
-              : "Interpolated Jupiter estimates · " + age + "s old"}
+          {age >= 30
+            ? "Expired snapshot"
+            : "Interpolated Jupiter estimates · " + age + "s old"}
           . At this size, {pct(r)} of the reference value comes back.
         </p>
         <Fact title="Quantity held" value={qty.toLocaleString()} />
@@ -578,7 +566,7 @@ export function TokenCheck({ initial }: { initial: string }) {
     return () => clearInterval(i);
   }, []);
   const [mint, set] = useState(initial),
-    [size, amount] = useState("1000"),
+    [size, amount] = useState(""),
     [result, save] = useState<Result>(),
     [msg, say] = useState("");
   async function check() {
@@ -662,7 +650,7 @@ export function Receipt({ p }: Props) {
     <div className="cards">
       <div>
         <div className="paper uw-print">
-          <h2>UNWIND / {p.wallet === "EXAMPLE" ? "EXAMPLE" : "SNAPSHOT"}</h2>
+          <h2>UNWIND / SNAPSHOT</h2>
           <div className="rule">{p.wallet}</div>
           {p.holdings.map((h) => (
             <div className="between rule" key={h.mint}>
@@ -682,17 +670,10 @@ export function Receipt({ p }: Props) {
         <div className="uw-tear" />
       </div>
       <div className="card">
-        {p.wallet !== "EXAMPLE" ? (
-          <div className="noprint">
-            <Passport p={p} />
-            <hr style={{ border: "1px solid #262d36", marginTop: 24 }} />
-          </div>
-        ) : (
-          <p>
-            Analyse a wallet you control to sign a Liquidity Passport. Example
-            receipts are print-only.
-          </p>
-        )}
+        <div className="noprint">
+          <Passport p={p} />
+          <hr style={{ border: "1px solid #262d36", marginTop: 24 }} />
+        </div>
         <h2>Save a snapshot</h2>
         <p>
           This unsigned receipt does not prove ownership, lock funds or promise

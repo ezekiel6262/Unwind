@@ -48,7 +48,7 @@ export const meta: Record<string, string[]> = {
     "Treasury runway measured in what you could actually spend.",
   ],
   tenk: [
-    "The $10,000 test",
+    "Sale size test",
     "One question for every token: sell this much, how much comes back?",
   ],
   unlock: [

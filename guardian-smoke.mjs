@@ -10,7 +10,7 @@ try {
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  const base = "http://127.0.0.1:3001/app/";
+  const base = "http://127.0.0.1:" + (process.env.TEST_PORT || 3001) + "/app/";
   const wallet = process.env.AUDIT_WALLET;
   const tokenFile = process.env.TRIAL_FILE;
   if (wallet && tokenFile) {
@@ -20,9 +20,36 @@ try {
       { wallet, token: fs.readFileSync(tokenFile, "utf8") },
     );
   }
+  const address = wallet || "11111111111111111111111111111111";
+  if (!wallet) {
+    await page.addInitScript(
+      (a) => localStorage.setItem("uw.monitor." + a, "fixture"),
+      address,
+    );
+    await page.route("**/api/guardian", (r) =>
+      r.fulfill({
+        json: {
+          wallet: address,
+          rules: { floor: 75, drop: 15, recover: 90, routes: true },
+          points: [1, 2].map((n) => ({
+            market: 10000 * n,
+            out: 9000 * n,
+            score: 90,
+            coverage: 1,
+            count: 1,
+            total: 1,
+            at: Date.now() - (2 - n) * 21600000,
+          })),
+          alerts: [],
+          expires: new Date(Date.now() + 86400000).toISOString(),
+          next: new Date(Date.now() + 21600000).toISOString(),
+        },
+      }),
+    );
+  }
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 870 });
-    await page.goto(base + (wallet || "example") + "/tools/watch");
+    await page.goto(base + address + "/tools/watch");
     await page.getByText("Scheduled liquidity history").waitFor();
     await page.getByRole("img", { name: /Reference value/ }).waitFor();
     assert.equal(

@@ -1,3 +1,4 @@
+import { stubWallet, wallet } from "./wallet-fixture.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -54,11 +55,13 @@ try {
     assert(data.rows.some((r) => r.status === "quoted"));
     await rows.first().waitFor();
   }
-  await page.goto(base + "/app/example/tools/ghost");
+  await stubWallet(page);
+  await page.goto(base + "/app/" + wallet + "/tools/ghost");
+  await page.getByLabel(/Cost basis/).fill("10000");
   const download = page.waitForEvent("download");
   await page.getByText("Share or download PNG").click();
   assert.equal((await download).suggestedFilename(), "unwind-ghost-gains.png");
-  await page.goto(base + "/app/example/tools/crowded");
+  await page.goto(base + "/app/" + wallet + "/tools/crowded");
   await page.getByText("Reverse sale order").click();
   await page.getByText("Estimated extra loss on these sales").waitFor();
   await page.getByText("Connect wallet", { exact: true }).click();

@@ -66,10 +66,6 @@ export function GuardianLink({
 }) {
   const [status, set] = useState("Watch this wallet");
   useEffect(() => {
-    if (wallet === "EXAMPLE") {
-      set("Explore example");
-      return;
-    }
     call(wallet, "read")
       .then((m) => {
         if (!m) return;
@@ -200,34 +196,8 @@ function Chart({ points }: { points: Monitor["points"] }) {
     </>
   );
 }
-const example: Monitor = {
-  wallet: "example",
-  rules: defaults,
-  failed: false,
-  last: null,
-  next: "",
-  expires: "",
-  points: [10000, 10200, 10500, 10400].map((market, i) => ({
-    market,
-    out: [9800, 9670, 6200, 6300][i],
-    at: Date.UTC(2026, 11, 12, i * 6),
-    coverage: 1,
-    score: [98, 94.8, 59, 60.6][i],
-    count: 1,
-    total: 1,
-  })),
-  alerts: [
-    {
-      at: Date.UTC(2026, 11, 12, 18),
-      title: "TOKEN A · Silent Crash",
-      detail:
-        "Proceeds fell from 9,670 to 6,300 USDC while the reference value rose. Two checks confirmed the decline.",
-    },
-  ],
-};
 export function Guardian({ address }: { address: string }) {
-  const demo = address === "example";
-  const [monitor, set] = useState<Monitor | null>(demo ? example : null),
+  const [monitor, set] = useState<Monitor | null>(null),
     [rules, edit] = useState(defaults),
     [busy, wait] = useState(true),
     [msg, say] = useState(""),
@@ -263,7 +233,7 @@ export function Guardian({ address }: { address: string }) {
           .filter((a) => a !== address && valid(a)),
       );
       mark(Number(localStorage.getItem("read:" + key(address))));
-      if (!demo && valid(address)) {
+      if (valid(address)) {
         void run("read");
         return;
       }
@@ -272,8 +242,7 @@ export function Guardian({ address }: { address: string }) {
       fail("Enable browser storage to manage a monitor.");
     }
   }, [address]);
-  if (!demo && !valid(address))
-    return <p>Enter a valid public Solana address.</p>;
+  if (!valid(address)) return <p>Enter a valid public Solana address.</p>;
   const unread = monitor?.alerts.filter((a) => a.at > read).length || 0;
   return (
     <div className="stack">
@@ -287,60 +256,53 @@ export function Guardian({ address }: { address: string }) {
           ))}
         </div>
       )}
-      {demo ? (
-        <div className="inset">
-          Illustrative history · No active monitor. Paste a public wallet above,
-          then open Liquidity Guardian to start.
+      <div className="card">
+        <div className="between">
+          <span className="eyebrow">
+            {busy
+              ? "Checking…"
+              : monitor
+                ? "● Active · Free pilot"
+                : "Free pilot · 7 days"}
+          </span>
+          <button disabled={busy} onClick={() => run("read")}>
+            Refresh status
+          </button>
         </div>
-      ) : (
-        <div className="card">
-          <div className="between">
-            <span className="eyebrow">
-              {busy
-                ? "Checking…"
-                : monitor
-                  ? "● Active · Free pilot"
-                  : "Free pilot · 7 days"}
-            </span>
-            <button disabled={busy} onClick={() => run("read")}>
-              Refresh status
-            </button>
-          </div>
-          <span className="num">{address}</span>
-          {monitor ? (
-            <>
-              <div className="facts">
-                <Fact
-                  title="Last successful check"
-                  value={
-                    monitor.points.length
-                      ? stamp(monitor.points.at(-1)!.at)
-                      : "Pending"
-                  }
-                />
-                <Fact
-                  title="Next check, approx."
-                  value={monitor.last ? stamp(monitor.next) : "Queued"}
-                />
-                <Fact title="Expires" value={stamp(monitor.expires)} />
-              </div>
-              {monitor.failed && (
-                <p className="amber">
-                  Latest check pending or unavailable. No loss inferred.
-                </p>
-              )}
-            </>
-          ) : (
-            <p>
-              Check this public wallet about every six hours while the browser
-              is closed. Your wallet address, position comparisons and alerts
-              are stored for seven days. This browser holds the private
-              management key. Clearing browser data loses access until expiry.
-              No signing or payments.
-            </p>
-          )}
-        </div>
-      )}
+        <span className="num">{address}</span>
+        {monitor ? (
+          <>
+            <div className="facts">
+              <Fact
+                title="Last successful check"
+                value={
+                  monitor.points.length
+                    ? stamp(monitor.points.at(-1)!.at)
+                    : "Pending"
+                }
+              />
+              <Fact
+                title="Next check, approx."
+                value={monitor.last ? stamp(monitor.next) : "Queued"}
+              />
+              <Fact title="Expires" value={stamp(monitor.expires)} />
+            </div>
+            {monitor.failed && (
+              <p className="amber">
+                Latest check pending or unavailable. No loss inferred.
+              </p>
+            )}
+          </>
+        ) : (
+          <p>
+            Check this public wallet about every six hours while the browser is
+            closed. Your wallet address, position comparisons and alerts are
+            stored for seven days. This browser holds the private management
+            key. Clearing browser data loses access until expiry. No signing or
+            payments.
+          </p>
+        )}
+      </div>
       {error && (
         <div className="alertbox" role="alert">
           {error}
@@ -399,36 +361,34 @@ export function Guardian({ address }: { address: string }) {
               rises. A balance change resets the comparison.
             </p>
           </div>
-          {!demo && (
-            <>
-              <button
-                className="primary"
-                disabled={busy || (!!error && !monitor)}
-                onClick={() => run(monitor ? "save" : "start")}
-              >
-                {monitor ? "Save rules" : "Start free monitoring"}
-              </button>
-              {monitor &&
-                (confirm ? (
-                  <div className="flexrow">
-                    <button disabled={busy} onClick={() => run("stop")}>
-                      Delete monitor and history
-                    </button>
-                    <button onClick={() => ask(false)}>Cancel</button>
-                  </div>
-                ) : (
-                  <button disabled={busy} onClick={() => ask(true)}>
-                    Stop monitoring
+          <>
+            <button
+              className="primary"
+              disabled={busy || (!!error && !monitor)}
+              onClick={() => run(monitor ? "save" : "start")}
+            >
+              {monitor ? "Save rules" : "Start free monitoring"}
+            </button>
+            {monitor &&
+              (confirm ? (
+                <div className="flexrow">
+                  <button disabled={busy} onClick={() => run("stop")}>
+                    Delete monitor and history
                   </button>
-                ))}
-            </>
-          )}
+                  <button onClick={() => ask(false)}>Cancel</button>
+                </div>
+              ) : (
+                <button disabled={busy} onClick={() => ask(true)}>
+                  Stop monitoring
+                </button>
+              ))}
+          </>
         </section>
         <div className="stack" style={{ alignContent: "start" }}>
           <section className="card">
             <div className="between">
               <h2>Alert inbox · {unread}</h2>
-              {!demo && unread > 0 && (
+              {unread > 0 && (
                 <button
                   onClick={() => {
                     const latest = monitor!.alerts[0].at;

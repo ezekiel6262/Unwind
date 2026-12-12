@@ -634,3 +634,82 @@ button {
     flex-basis: 100%;
   }
 }
+
+.ticket {
+  justify-self: center;
+  width: min(100%, 414px);
+  padding: 9px 12px 0;
+  border-top: 9px solid #262d36;
+  border-radius: 14px;
+  box-shadow: 0 -6px 0 #08090a;
+  background: linear-gradient(#000 0 18px, transparent 18px);
+  font:
+    14px/1.5 var(--font-geist-mono),
+    monospace;
+  color: #17191b;
+}
+.ticketPaper {
+  background: var(--uw-paper);
+  padding: clamp(20px, 3vw, 32px);
+  box-shadow: 0 22px 65px #0006;
+}
+.ticketPaper h2 {
+  font:
+    600 34px/1.15 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.04em;
+  border-top: 1px dashed #93958f;
+  padding-top: 20px;
+  margin: 16px 0;
+}
+.ticketPaper label {
+  display: block;
+  margin-bottom: 14px;
+}
+.ticketPaper select,
+.ticketPaper button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 5px;
+  background: transparent;
+  border: 1px solid #9b9c94;
+  border-radius: 9px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ticketPaper button {
+  background: #121619;
+  color: #b5ff63;
+  border: none;
+  font-weight: 600;
+}
+.ticketPaper button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.ticketResult {
+  margin: 18px 0;
+  border-block: 1px dashed #93958f;
+  padding: 15px 0;
+  font-size: 13px;
+}
+.ticketResult strong {
+  font-size: 21px;
+}
+.ticketPaper a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.dash .startWallet {
+  max-width: 680px;
+  margin: clamp(40px, 10vh, 118px) auto;
+}
+.dash .startWallet form {
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.dash .startWallet form input:not([type="range"]) {
+  flex: 1 1 280px;
+}

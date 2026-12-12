@@ -102,7 +102,7 @@ export function Planner({
   const [goal, choose] = useState<CashGoal>(
       tab === "emergency" ? "few" : "cheap",
     ),
-    [target, set] = useState(10000),
+    [target, set] = useState(0),
     [max, limit] = useState(tab === "emergency" ? 5 : 100);
   const [keep, protect] = useState<string[]>([SOL]),
     [id, select] = useState(""),
@@ -129,11 +129,7 @@ export function Planner({
       };
     });
   const tokens = assets.filter((a) => !a.stable),
-    selected =
-      tokens.find((a) => a.id === id) ||
-      tokens.find((a) => a.h.symbol === "TOKEN A") ||
-      tokens[0];
-  const demo = p.wallet === "EXAMPLE";
+    selected = tokens.find((a) => a.id === id) || tokens[0];
   const sum = (s: Scenario) =>
     assets.reduce((v, a) => v + stressAsset(a, s).out, 0);
   const pills = (
@@ -166,9 +162,7 @@ export function Planner({
           Public Solana address, no signature. Decimal strings for values,
           integer strings for raw amounts. Refresh after 30 seconds.
         </p>
-        <a href={"/api/portfolio/" + (demo ? SOL : p.wallet)}>
-          Inspect a live response ↗
-        </a>
+        <a href={"/api/portfolio/" + p.wallet}>Inspect a live response ↗</a>
       </section>
     );
   if (!assets.length) return <p>There are no covered holdings to analyse.</p>;
@@ -258,7 +252,7 @@ export function Planner({
         const rows = await Promise.all(
           plan.lines.map(async (l) => {
             const a = assets.find((a) => a.id === l.id)!;
-            if (!l.swap || demo) return a.h.symbol + " · " + usd(l.receive);
+            if (!l.swap) return a.h.symbol + " · " + usd(l.receive);
             const raw = new Decimal(a.h.rawAmount)
               .times(l.sell)
               .div(a.V)
@@ -347,37 +341,40 @@ export function Planner({
           ))}
         </section>
         <section className="card">
-          <span className="eyebrow">Model estimate · You raise</span>
-          <div className="big green">{usd(plan.raised)}</div>
-          {plan.short && (
-            <div className="amber">
-              With these settings you can raise at most {usd(plan.maxRaisable)}.
-            </div>
-          )}
-          {plan.lines.map((l, i) => (
-            <div className="rule between" key={l.id}>
-              {i + 1}. {l.swap ? "Sell " + usd(l.sell) + " of" : "Use"}{" "}
-              {assets.find((a) => a.id === l.id)?.h.symbol}
-              <b className="num">{usd(l.receive)}</b>
-            </div>
-          ))}
-          <Fact title="Estimated cost" value={usd(plan.cost)} />
-          <p>Keep 0.05 SOL for fees. Read-only review, no signing.</p>
-          {plan.lines.length > 0 && (
-            <button disabled={busy} className="primary" onClick={recheck}>
-              {busy
-                ? "Refreshing…"
-                : demo
-                  ? "Review example"
-                  : "Refresh and review"}
-            </button>
-          )}
-          {review && (
-            <div className="inset num" style={{ whiteSpace: "pre-line" }}>
-              {!demo && now - reviewTime >= 30000
-                ? "Review expired. Refresh again."
-                : review}
-            </div>
+          {target <= 0 ? (
+            <p>Enter a USDC target to calculate a plan.</p>
+          ) : (
+            <>
+              <span className="eyebrow">Model estimate · You raise</span>
+              <div className="big green">{usd(plan.raised)}</div>
+              {plan.short && (
+                <div className="amber">
+                  With these settings you can raise at most{" "}
+                  {usd(plan.maxRaisable)}.
+                </div>
+              )}
+              {plan.lines.map((l, i) => (
+                <div className="rule between" key={l.id}>
+                  {i + 1}. {l.swap ? "Sell " + usd(l.sell) + " of" : "Use"}{" "}
+                  {assets.find((a) => a.id === l.id)?.h.symbol}
+                  <b className="num">{usd(l.receive)}</b>
+                </div>
+              ))}
+              <Fact title="Estimated cost" value={usd(plan.cost)} />
+              <p>Keep 0.05 SOL for fees. Read-only review, no signing.</p>
+              {plan.lines.length > 0 && (
+                <button disabled={busy} className="primary" onClick={recheck}>
+                  {busy ? "Refreshing…" : "Refresh and review"}
+                </button>
+              )}
+              {review && (
+                <div className="inset num" style={{ whiteSpace: "pre-line" }}>
+                  {now - reviewTime >= 30000
+                    ? "Review expired. Refresh again."
+                    : review}
+                </div>
+              )}
+            </>
           )}
           {note}
         </section>
@@ -491,33 +488,39 @@ export function Planner({
         </section>
         <section className="card">
           <span className="eyebrow">Modelled proceeds</span>
-          {(unlock ? [1, 7, 30, 90] : [1, 3, 7, 30]).map((n) => (
-            <div className="between rule" key={n}>
-              {n === 1
-                ? "Sell now"
-                : n === 3
-                  ? "3 sales in 24h"
-                  : n + " daily sales"}
-              <b className="num">
-                {usd(
-                  unlock
-                    ? unlockProceeds(
-                        target,
-                        others,
-                        selected.y,
-                        n,
-                        refill / 100,
-                      )
-                    : trancheExit(
-                        selected.V,
-                        selected.y,
-                        n,
-                        n === 3 ? refillPerGap(refill / 100, 3) : refill / 100,
-                      ).total,
-                )}
-              </b>
-            </div>
-          ))}
+          {unlock && !target ? (
+            <p>Enter an unlock value to compare sale schedules.</p>
+          ) : (
+            (unlock ? [1, 7, 30, 90] : [1, 3, 7, 30]).map((n) => (
+              <div className="between rule" key={n}>
+                {n === 1
+                  ? "Sell now"
+                  : n === 3
+                    ? "3 sales in 24h"
+                    : n + " daily sales"}
+                <b className="num">
+                  {usd(
+                    unlock
+                      ? unlockProceeds(
+                          target,
+                          others,
+                          selected.y,
+                          n,
+                          refill / 100,
+                        )
+                      : trancheExit(
+                          selected.V,
+                          selected.y,
+                          n,
+                          n === 3
+                            ? refillPerGap(refill / 100, 3)
+                            : refill / 100,
+                        ).total,
+                  )}
+                </b>
+              </div>
+            ))
+          )}
           {note}
         </section>
       </div>
