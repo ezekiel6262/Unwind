@@ -7,6 +7,7 @@ import { meta } from "./meta";
 import fixture from "../handoff/fixtures/example-wallet.json";
 import type { PortfolioAssessment as Portfolio } from "../handoff/logic/types";
 import { Worth, Why, Tools, TokenCheck, Receipt } from "./Views";
+import { Guardian } from "./Guardian";
 import { Planner } from "./Planner";
 const sample = { ...fixture, ...fixture.totals } as Portfolio;
 const tabs = ["worth", "why", "whatif", "cash", "exit", "receipt", "more"];
@@ -35,7 +36,14 @@ export default function Dashboard() {
     [apiError, setApiError] = useState(""),
     [busy, setBusy] = useState(false),
     [now, tick] = useState(0);
-  const p = demo ? sample : last?.wallet === address ? last : undefined;
+  const p =
+    tab === "watch"
+      ? undefined
+      : demo
+        ? sample
+        : last?.wallet === address
+          ? last
+          : undefined;
   useEffect(() => {
     tick(Date.now());
     const i = setInterval(() => tick(Date.now()), 1000);
@@ -45,7 +53,7 @@ export default function Dashboard() {
     setApiError("");
     fail("");
     setBusy(false);
-    if (demo || tab === "check") return;
+    if (demo || tab === "check" || tab === "watch") return;
     if (!valid(address)) {
       setApiError("Invalid Solana wallet address");
       return;
@@ -69,7 +77,7 @@ export default function Dashboard() {
         if (!c.signal.aborted) setBusy(false);
       });
     return () => c.abort();
-  }, [address, revision, demo, tab === "check"]);
+  }, [address, revision, demo, tab === "check" || tab === "watch"]);
   function analyse(a: string) {
     if (!valid(a)) {
       fail("Enter a valid Solana address.");
@@ -204,7 +212,9 @@ export default function Dashboard() {
               assessment.
             </div>
           )}
-          {tab === "check" ? (
+          {tab === "watch" ? (
+            <Guardian key={address + revision} address={address} />
+          ) : tab === "check" ? (
             <TokenCheck initial={demo ? "" : address} />
           ) : busy || (!p && !apiError) ? (
             <Loading />

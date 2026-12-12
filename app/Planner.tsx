@@ -1,5 +1,5 @@
 import { Crowded, Volume } from "./Routes";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Decimal from "decimal.js";
 import { SOL } from "../lib/address";
 import type {
@@ -172,7 +172,7 @@ export function Planner({
     );
   if (!assets.length) return <p>There are no covered holdings to analyse.</p>;
   if (tab === "crowded") return <Crowded p={p} now={now} />;
-  if (tab === "watch") return <Watch p={p} />;
+
   if (tab === "whatif")
     return (
       <div className="model stack">
@@ -514,34 +514,5 @@ export function Planner({
         </section>
       </div>
     </>
-  );
-}
-function Watch({ p }: { p: PortfolioAssessment }) {
-  const [threshold, set] = useState(80);
-  useEffect(() => {
-    set(+(localStorage.getItem("threshold:" + p.wallet) || 80));
-  }, [p.wallet]);
-  return (
-    <section className="card">
-      <Range
-        label="Score warning below"
-        v={threshold}
-        change={(n) => {
-          set(n);
-          localStorage.setItem("threshold:" + p.wallet, String(n));
-        }}
-        max={100}
-      />
-      <h2>
-        {p.score < threshold
-          ? "Below your threshold"
-          : "Above or at your threshold"}{" "}
-        · {p.score.toFixed(1)}
-      </h2>
-      <p>
-        Saved in this browser. Evaluated when you run a check. No background
-        notifications.
-      </p>
-    </section>
   );
 }

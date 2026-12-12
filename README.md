@@ -20,7 +20,7 @@ Jupiter exact-input USDC quotes are summed independently. Network fees, route ov
 
 ## Scope
 
-No trades, private keys, guaranteed proceeds, remote monitoring or paid subscriptions. Printed receipts are unsigned. Stress, cash, unlock, size tests and exit schedules use the supplied illustrative constant-product model in JS numbers. Live portfolio arithmetic uses Decimal.js. The Why view interpolates log-spaced quote samples. Longer-term depth, correlated sales, Token-2022 extensions and venue-specific reserve simulation need additional validation. The API limiter is process-local and requires a trusted proxy for public deployment.
+No trades, private keys, guaranteed proceeds or paid subscriptions. Printed receipts are unsigned. Stress, cash, unlock, size tests and exit schedules use the supplied illustrative constant-product model in JS numbers. Live portfolio arithmetic uses Decimal.js. The Why view interpolates log-spaced quote samples. Longer-term depth, correlated sales, Token-2022 extensions and venue-specific reserve simulation need additional validation. The API limiter is process-local and requires a trusted proxy for public deployment.
 
 ## Verify
 
@@ -42,8 +42,18 @@ Open Receipt for a live wallet. Prepare a new independent quote snapshot and app
 
 The Supabase function fetches the production Unwind portfolio endpoint itself. It binds a canonical SHA-256 snapshot hash, wallet, expiry and one-time nonce into the signed text. It checks the Ed25519 signature at publication and read time. Only the digest of a random 256-bit link token is stored. The verifier at /r accepts a URL fragment so navigation does not send the token in the request path. Verification is an explicit POST, and an atomic conditional update consumes a one-time view. Receipts are historical snapshots and cannot guarantee future execution. No transaction is signed.
 
-Storage is limited to prepared and published receipts, including the wallet address for verification. The database denies direct client access. Unsigned challenges expire in three minutes, signed links last one hour, one day or seven days, and pg_cron purges expired and consumed records every ten minutes. Watch settings and portfolio history remain browser-local.
+Passport storage is limited to prepared and published receipts, including the wallet address for verification. The database denies direct client access. Unsigned challenges expire in three minutes, signed links last one hour, one day or seven days, and pg_cron purges expired and consumed records every ten minutes. Manual portfolio checks remain local. Guardian stores scheduled checks separately when enabled.
 
 For an independent deployment, apply the migration under supabase/migrations and deploy the passports function with the supplied config. Update the Supabase URL in app/api/passport/route.ts and the trusted portfolio origin and signing domain in the function. The Edge runtime supplies its service role key. Never copy it into a client bundle. The anonymous prepare endpoint can consume provider quota. Monitor the free tier before increasing traffic.
 
 Run npm test for isolated signature and storage tests. With the local build on port 3001 run AUDIT_WALLET=address node passport-smoke.mjs using a funded public wallet with at least 1 USDC quoted equivalent. This prepares temporary challenges without signing. The smoke test uses the configured live function.
+
+## Liquidity Guardian
+
+Open Worth, select Liquidity Guardian and start monitoring a public wallet. No signature is needed. The example at /app/example/tools/watch uses simulated observations. A private 256-bit management token remains in browser storage. Sharing a wallet URL does not grant access to a monitor. Clearing browser storage loses access to that monitor. Stop monitoring to delete its data immediately, or let the seven-day pilot expire. Read markers are local. Alerts are in-app only.
+
+The Supabase cron task checks for due monitors every five minutes and processes at most one per tick. No outbound request is sent without a due monitor. Each monitor is due approximately every six hours. A database trigger caps the pilot at ten active monitors. The edge worker consumes a single-use ticket and checks the existing portfolio endpoint. Stored data includes the public address, thresholds, current comparison positions, up to 30 aggregate observations and up to 60 events. Direct anon and authenticated table access is revoked. The scheduler removes expired records.
+
+Silent Crash requires two successful observations below the configured exit threshold on the same mint and quantity, with neither market valuation down more than 2% from baseline. Missing routes require two no-route results. Provider failures and expired quotes skip the entire check. The next successful check may therefore span a longer interval. The score rule considers priced, quoted holdings only. Events between checks can be missed. These checks consume existing provider quotas. No paid tier was enabled. Review provider limits before expanding pilot capacity.
+
+To self-host, replace the production origins in the Guardian migration and functions, apply migrations, and deploy the guardian function with supabase/config.toml. The scheduler depends on pg_cron and pg_net. Run node guardian-smoke.mjs with the build on port 3001 for the illustrative layout test. Never publish management tokens.

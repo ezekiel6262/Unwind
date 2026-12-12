@@ -36,8 +36,8 @@ export const meta: Record<string, string[]> = {
     "Your tokens may look diversified and still share one way out.",
   ],
   watch: [
-    "Watch my exits",
-    "Check your score against a warning level saved in this browser.",
+    "Liquidity Guardian",
+    "Monitor exit quotes while you’re away. Review alerts and liquidity history here.",
   ],
   ghost: [
     "How much of my profit is real?",

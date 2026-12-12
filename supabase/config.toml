@@ -1,3 +1,7 @@
 [functions.passports]
 # Issue requires a wallet signature. Reading requires a 256-bit bearer link.
 verify_jwt = false
+
+[functions.guardian]
+# Access by random monitor token. Sampling requires a single-use scheduler ticket.
+verify_jwt = false

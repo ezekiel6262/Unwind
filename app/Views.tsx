@@ -1,3 +1,4 @@
+import { GuardianLink } from "./Guardian";
 import { Passport } from "./Passport";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -250,6 +251,7 @@ export function Worth({ p, url }: Props & Nav) {
           ),
         )}
       </div>
+      <GuardianLink wallet={p.wallet} href={url("watch")} />
       <History p={p} />
     </>
   );
