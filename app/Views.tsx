@@ -11,12 +11,14 @@ import { meta } from "./meta";
 export const usd = (v: number | string | null | undefined) =>
   v == null
     ? "—"
-    : Number(v).toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: Math.abs(+v) < 1 ? 9 : 2,
-      });
+    : +v !== 0 && Math.abs(+v) < 1e-9
+      ? "$" + Number(v).toExponential(3)
+      : Number(v).toLocaleString("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: Math.abs(+v) < 1 ? 9 : 2,
+        });
 export const pct = (n: number) => (n * 100).toFixed(1) + "%";
 const tone = (n: number) => (n > 0.9 ? "green" : n > 0.6 ? "amber" : "red");
 const states = {
@@ -164,6 +166,14 @@ export function Worth({ p, url }: Props & Nav) {
             <Fact
               title="Priced value covered"
               value={total ? pct(p.coverage) : "—"}
+            />
+            <Fact
+              title="Holdings quoted"
+              value={
+                p.holdings.filter((h) => h.quote).length +
+                " of " +
+                p.holdings.length
+              }
             />
             <Fact title="Settlement" value="USDC" />
           </div>
@@ -380,8 +390,8 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
     L = Math.log(V / lo),
     depth = impliedDepth(V, Number(h.quote!.proceeds));
   const sizes = Array.from(
-    { length: demo ? 49 : 10 },
-    (_, i) => lo * Math.exp((L * i) / (demo ? 48 : 9)),
+    { length: demo ? 49 : 8 },
+    (_, i) => lo * Math.exp((L * i) / (demo ? 48 : 7)),
   );
   const raw = sizes.map((n, i) =>
     i === sizes.length - 1
@@ -391,14 +401,49 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
           new Decimal(h.rawAmount).mul(n).div(V).floor(),
         ).toFixed(),
   );
+  const [attempt, retry] = useState(0);
   useEffect(() => {
-    if (!demo)
-      loadQuotes(h.mint, raw)
-        .then(save)
-        .catch((e) => fail(e.message));
-  }, []);
+    if (demo) return;
+    let active = true;
+    const unique = [...new Set(raw)];
+    loadQuotes(h.mint, unique)
+      .then((data) => {
+        if (active)
+          save({
+            ...data,
+            quotes: raw.map((n) => data.quotes[unique.indexOf(n)]),
+          });
+      })
+      .catch((e) => {
+        if (active) fail(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
   if (!demo && !result)
-    return <p>{error || "Requesting ten Jupiter quotes…"}</p>;
+    return error ? (
+      <div className="alertbox between" role="alert">
+        {error}
+        <button
+          onClick={() => {
+            fail("");
+            retry(attempt + 1);
+          }}
+        >
+          Retry curve
+        </button>
+      </div>
+    ) : (
+      <p aria-live="polite">Checking sale sizes with Jupiter…</p>
+    );
+  if (!demo && new Set(raw).size < 2)
+    return (
+      <p>
+        This holding is too small to split into different sale sizes. Full
+        quote: {usd(result!.quotes.at(-1)!.proceeds)}
+      </p>
+    );
   const ratios = sizes.map((s, i) =>
     demo
       ? valueKept(depth, s)
@@ -466,7 +511,10 @@ function Curve({ h, demo, now }: { h: Holding; demo: boolean; now: number }) {
         </p>
         <Fact title="Quantity held" value={qty.toLocaleString()} />
         <Fact title="Left after sale" value={usd(Math.max(0, V - size))} />
-        <Fact title="Full route" value={h.quote!.route.join(" → ")} />
+        <Fact
+          title="Full route"
+          value={(result?.quotes.at(-1) ?? h.quote!).route.join(" → ")}
+        />
       </section>
       <section className="card">
         <h2>Liquidity fingerprint</h2>
@@ -548,6 +596,7 @@ export function TokenCheck({ initial }: { initial: string }) {
   return (
     <section className="card">
       <input
+        disabled={msg === "Quoting…"}
         aria-label="Token mint"
         placeholder="Token mint"
         value={mint}
@@ -556,8 +605,10 @@ export function TokenCheck({ initial }: { initial: string }) {
           save(undefined);
         }}
       />
-      <label>If I bought (USDC)</label>
+      <label htmlFor="buySize">If I bought (USDC)</label>
       <input
+        id="buySize"
+        disabled={msg === "Quoting…"}
         className="big"
         type="number"
         value={size}
@@ -578,8 +629,9 @@ export function TokenCheck({ initial }: { initial: string }) {
               : usd(result.quotes[0].proceeds) + " could come back"}
           </h2>
           <p>
-            Independent buy and sell quotes. Your buy may change the pool.
-            Snapshot {result.quotes[0].quotedAt}, valid for 30 seconds.
+            Value kept: {pct(+result.quotes[0].proceeds / +size)}. Independent
+            buy and sell quotes. Your buy may change the pool. Snapshot{" "}
+            {result.quotes[0].quotedAt}, valid for 30 seconds.
           </p>
           {result.facts && (
             <Fact
@@ -614,7 +666,9 @@ export function Receipt({ p }: Props) {
           ))}
           <div className="rule">
             Market {+p.marketValueTotal ? usd(p.marketValueTotal) : "—"} ·
-            Coverage {pct(p.coverage)}
+            Priced value covered {+p.marketValueTotal ? pct(p.coverage) : "—"} ·{" "}
+            {p.holdings.filter((h) => h.quote).length} of {p.holdings.length}{" "}
+            holdings quoted
           </div>
           <h2>Quoted {p.coverage ? usd(p.quotedValue) : "—"}</h2>
           {p.quotedAt} · Unsigned

@@ -16,7 +16,7 @@ export const meta: Record<string, string[]> = {
     "Tell Unwind the amount. Compare ways to raise it around what you want to keep.",
   ],
   exit: [
-    "How long would a safe exit take?",
+    "How long could an exit take?",
     "Compare selling now with selling in pieces, and see your time to liquidity.",
   ],
   receipt: [
@@ -37,7 +37,7 @@ export const meta: Record<string, string[]> = {
   ],
   watch: [
     "Watch my exits",
-    "Alerts when your ability to sell changes, not just the price.",
+    "Check your score against a warning level saved in this browser.",
   ],
   ghost: [
     "How much of my profit is real?",

@@ -103,3 +103,17 @@ describe("market assessment", () => {
     expect((await portfolio(SOL)).holdings).toEqual([]);
   });
 });
+it("retries a throttled Jupiter request once", async () => {
+  const { quote } = await import("./engine");
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { "retry-after": "0" } }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ outAmount: "1250000", priceImpactPct: 0, routePlan: [] }),
+    );
+  vi.stubGlobal("fetch", fetcher);
+  expect((await quote(SOL, "1000000")).proceeds).toBe("1.25");
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

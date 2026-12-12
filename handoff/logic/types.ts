@@ -25,7 +25,8 @@ export interface Holding {
     proceeds: string;      // USDC out for the full quantity
     priceImpactPct: number;
     route: string[];       // e.g. ["TOKEN A", "SOL", "USDC"]
-    venues: string[];      // e.g. ["Raydium", "Orca"]
+    venues: string[];
+    pools?: string[];      // e.g. ["Raydium", "Orca"]
     quotedAt: string;      // ISO time
     expiresAt: string;
   };

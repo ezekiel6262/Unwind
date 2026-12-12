@@ -475,3 +475,48 @@ button {
     background: white;
   }
 }
+@media (max-width: 720px) {
+  .dash .holding.rule {
+    grid-template-areas: "token status" "shown returns" "kept action";
+    grid-template-columns: 1fr 1fr;
+    padding: 18px 0;
+  }
+  .holding.rule > :nth-child(1) {
+    grid-area: token;
+  }
+  .holding.rule > :nth-child(2) {
+    grid-area: shown;
+  }
+  .holding.rule > :nth-child(3) {
+    grid-area: returns;
+  }
+  .holding.rule > :nth-child(4) {
+    grid-area: kept;
+  }
+  .holding.rule > :nth-child(5) {
+    grid-area: status;
+    color: var(--uw-text-muted);
+    font-size: 13px;
+  }
+  .holding.rule > a {
+    grid-area: action;
+    text-align: center;
+  }
+  .mobilebar a {
+    flex: 1;
+    text-align: center;
+    min-height: 48px;
+  }
+  .dash .card input:not([type="range"]) {
+    flex: 0 0 auto;
+  }
+  .dash input:not([type="range"]) {
+    font-size: 16px;
+  }
+  .dash input.big {
+    font-size: 32px;
+  }
+  .dash header form input::placeholder {
+    font-size: 12px;
+  }
+}

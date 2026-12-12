@@ -27,3 +27,11 @@ No trades, signatures, private keys, guaranteed proceeds, remote monitoring, pai
 Run `npm test` and `npm run build`. Start the production build with `npm start -- -p 3001` then run `npm run smoke` in a separate terminal. Set CHROMIUM_PATH if Chromium is not installed at /usr/bin/chromium. Screenshots go into screens/. Unit tests mock external providers. Check a known funded public address with configured providers and compare a matching raw amount against Jupiter before presenting live results.
 
 [Desktop home](screens/home1440.png) · [Phone home](screens/home390.png) · [Portfolio](screens/app1440.png) · [Phone fingerprint](screens/app-why390.png)
+
+## Audit and live checks
+
+Crowded Exit groups active routes by Jupiter pool address. A holding is counted once if it touches any pool shared with another holding. The percentage is the share of non-cash quoted proceeds exposed to overlap, not a loss estimate or the amount routed through that pool. Compare without a venue requests two new quotes at the same size, one excluding the chosen venue. A missing alternative is distinct from a provider error. The example only illustrates venue overlap.
+
+The exit planner uses reported CoinGecko 24h token volume as a participation assumption. Exit proceeds, stress scenarios and cash suggestions remain models. Token Check uses independent buy and sell quotes. Portfolio coverage excludes holdings without reference prices, so check the count of quoted holdings as well.
+
+For a live test, choose a public wallet with SOL and a tradable position and run `AUDIT_WALLET=address node audit.mjs` against the local production build. This calls real providers and consumes quota. Set TEST_PORT to override port 3001. Set SCREENSHOTS=1 to regenerate example screenshots during the offline smoke run.

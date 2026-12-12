@@ -1,3 +1,4 @@
+const base = "http://127.0.0.1:" + (process.env.TEST_PORT || 3001);
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -9,7 +10,7 @@ const errors = [];
 page.on("pageerror", (err) => errors.push(err.message));
 page.setDefaultTimeout(5500);
 try {
-  for (const width of [390, 768, 1440]) {
+  for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 930 });
     for (const slug of [
       "",
@@ -37,7 +38,7 @@ try {
           ]
         : []),
     ]) {
-      await page.goto("http://localhost:3001/" + slug);
+      await page.goto(base + "/" + slug);
       await page.waitForSelector("h1");
       if (slug === "app")
         await page.getByText("$116,685", { exact: true }).first().waitFor();
@@ -45,7 +46,7 @@ try {
         () => document.documentElement.scrollWidth - innerWidth,
       );
       if (overflow) errors.push([width, slug, overflow]);
-      if (["", "app", "app?tab=why"].includes(slug))
+      if (process.env.SCREENSHOTS && ["", "app", "app?tab=why"].includes(slug))
         await page.screenshot({
           path:
             "screens/" +
@@ -57,7 +58,7 @@ try {
         });
     }
   }
-  await page.goto("http://localhost:3001/app");
+  await page.goto(base + "/app");
   await page.getByLabel("Solana address").fill("invalid");
   await page.getByText("Analyse", { exact: true }).click();
   await page.getByRole("alert").filter({ hasText: "valid Solana" }).waitFor();
@@ -65,13 +66,13 @@ try {
   await page.getByText("Liquidity fingerprint").waitFor();
   await page.getByRole("button", { name: "25%" }).click();
   await page.getByText(/25.0% of holding/).waitFor();
-  await page.goto("http://localhost:3001/app?tab=cash");
+  await page.goto(base + "/app?tab=cash");
   await page.getByRole("button", { name: "Review example" }).click();
   await page
     .getByText(/USDC · /)
     .first()
     .waitFor();
-  await page.goto("http://localhost:3001/app?tab=whatif");
+  await page.goto(base + "/app?tab=whatif");
   await page.getByRole("button", { name: "Market panic" }).click();
   assert.equal(
     await page
@@ -79,7 +80,7 @@ try {
       .getAttribute("aria-pressed"),
     "true",
   );
-  await page.goto("http://localhost:3001/");
+  await page.goto(base + "/");
   await page.getByRole("button", { name: "All of it" }).click();
   await page.getByText("31.2%", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);

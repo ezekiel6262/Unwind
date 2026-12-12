@@ -1,3 +1,4 @@
+import { Crowded, Volume } from "./Routes";
 import { useState, useEffect } from "react";
 import Decimal from "decimal.js";
 import { SOL } from "../lib/address";
@@ -170,32 +171,7 @@ export function Planner({
       </section>
     );
   if (!assets.length) return <p>There are no covered holdings to analyse.</p>;
-  if (tab === "crowded") {
-    const routes = new Map<string, string[]>();
-    for (const a of tokens)
-      for (const pool of new Set(
-        (a.h.quote as { pools?: string[] }).pools || a.h.quote!.venues,
-      ))
-        routes.set(pool, [...(routes.get(pool) || []), a.h.symbol]);
-    return (
-      <section className="card">
-        <h2>{demo ? "Example venues" : "Pools on your routes"}</h2>
-        {[...routes].map(([k, v]) => (
-          <div className="rule" key={k}>
-            {k}
-            <div className={v.length > 1 ? "amber" : "num"}>
-              {v.join(" + ")}
-            </div>
-          </div>
-        ))}
-        <p>
-          Repeated pools can make independent quotes optimistic. Shared venues
-          alone do not establish shared liquidity.
-        </p>
-        <Source />
-      </section>
-    );
-  }
+  if (tab === "crowded") return <Crowded p={p} now={now} />;
   if (tab === "watch") return <Watch p={p} />;
   if (tab === "whatif")
     return (
@@ -309,7 +285,8 @@ export function Planner({
         className="cards"
         onChange={() => show("")}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest("button:not(.primary)")) show("");
+          if ((e.target as HTMLElement).closest("button:not(.primary)"))
+            show("");
         }}
       >
         <section className="card">
@@ -469,8 +446,7 @@ export function Planner({
         {note}
       </section>
     );
-  const unlock = tab === "unlock",
-    vol = Number(selected.h.pool?.volume24h);
+  const unlock = tab === "unlock";
   return (
     <>
       {pills}
@@ -488,11 +464,7 @@ export function Planner({
             </>
           ) : (
             <>
-              <div className="big">
-                {vol
-                  ? (selected.V / ((vol * share) / 100)).toFixed(1) + " days"
-                  : "Volume unknown"}
-              </div>
+              <Volume key={selected.id} h={selected.h} share={share} />{" "}
               <Range
                 label="Share of daily volume"
                 v={share}

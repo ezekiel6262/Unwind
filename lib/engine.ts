@@ -25,12 +25,28 @@ const programs = [
   "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
 ];
-async function request(url: string, opts: RequestInit = {}) {
+async function request(
+  url: string,
+  opts: RequestInit = {},
+  retry = true,
+): Promise<any> {
   const res = await fetch(url, {
     ...opts,
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
+  if (retry && res.status === 429 && url.startsWith("https://api.jup.ag/")) {
+    const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+    const wait =
+      reset > Date.now()
+        ? reset - Date.now()
+        : Number(res.headers.get("retry-after") ?? 1) * 1000;
+    if (wait >= 0 && wait <= 11000) {
+      await res.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, wait + 250));
+      return request(url, opts, false);
+    }
+  }
   const body = await res.json();
   if (!res.ok) {
     if (
@@ -137,8 +153,11 @@ async function price(batch: Holding[]) {
           missing.map((h) => h.mint).join(","),
       ).catch(() => null);
       for (const h of missing) {
-        const usd = Number(extra?.data?.attributes?.token_prices?.[h.mint]);
-        if (usd > 0 && Number.isFinite(usd)) prices[h.mint] = { usd };
+        if (!extra?.data?.attributes?.token_prices && h.status !== "restricted")
+          h.status = "provider_failure";
+        const usd = extra?.data?.attributes?.token_prices?.[h.mint];
+        if (Number(usd) > 0 && Number.isFinite(Number(usd)))
+          prices[h.mint] = { usd };
       }
     }
     for (const h of batch) {
@@ -174,7 +193,12 @@ const swap = z.object({
     }),
   ),
 });
-export async function quote(mint: string, amount: string, output = USDC) {
+export async function quote(
+  mint: string,
+  amount: string,
+  output = USDC,
+  excludeDexes?: string,
+) {
   const time = Date.now();
   const key = process.env.JUPITER_API_KEY;
   const data =
@@ -189,6 +213,7 @@ export async function quote(mint: string, amount: string, output = USDC) {
                 amount,
                 slippageBps: "50",
                 swapMode: "ExactIn",
+                ...(excludeDexes ? { excludeDexes } : {}),
               }),
             { headers: key ? { "x-api-key": key } : {} },
           ),
@@ -245,6 +270,10 @@ export async function portfolio(wallet: string) {
   if (!all) return { ...totals(wallet, []), isMint: true };
   for (let i = 0; i < Math.min(100, all.length); i += 25)
     await price(all.slice(i, i + 25));
+  for (const h of all.slice(100)) {
+    if (h.status !== "restricted") h.status = "unsupported";
+    h.warnings = ["Price-check limit of 100 holdings reached"];
+  }
   all.sort((a, b) => Number(b.marketValue) - Number(a.marketValue));
   const eligible = all.filter(
     (h) => h.marketValue && h.status === "insufficient_data",
