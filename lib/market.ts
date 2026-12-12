@@ -62,3 +62,23 @@ export function median(rows: Row[]) {
       ? values[i]
       : (values[i] + values[i - 1]) / 2;
 }
+
+export type Sample = { sampled: number; recovery: Record<string, number> };
+export function declines(samples: Sample[], rows: Row[], now: number) {
+  const [latest, prior] = samples;
+  if (
+    !prior ||
+    now - latest.sampled > 90 * 60000 ||
+    Math.abs(latest.sampled - prior.sampled - 3600000) > 10 * 60000
+  )
+    return [];
+  return rows
+    .flatMap((row) => {
+      const before = prior.recovery[row.mint],
+        after = latest.recovery[row.mint];
+      return Number.isFinite(before) && Number.isFinite(after) && after < before
+        ? [{ ...row, loss: 100 * (before - after) }]
+        : [];
+    })
+    .sort((a, b) => b.loss - a.loss);
+}

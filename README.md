@@ -62,8 +62,14 @@ To self-host, replace the production origins in the Guardian migration and funct
 
 [Open the live Index](https://unwind-ten.vercel.app/markets) · [Desktop](screens/index1440.png) · [Mobile](screens/index390.png)
 
-Compare eight curated Solana assets at five hypothetical sale sizes from $100 to $1 million. Each row uses CoinGecko pricing and an independent Jupiter quote into USDC. Different sampling times can produce values above 100%. Unavailable quotes and missing routes are excluded from rankings. Changes compare the same size in the same browser after at least 30 seconds. Sharing a link opens that size with fresh data.
+Compare eight core assets and up to four rotating CoinGecko trending Solana tokens at five hypothetical sale sizes from $100 to $1 million. Each row uses CoinGecko pricing and an independent Jupiter quote into USDC. Different sampling times can produce values above 100%. Unavailable quotes and missing routes are excluded from rankings. Changes compare the same size in the same browser after at least 30 seconds. Sharing a link opens that size with fresh data.
 
 Run `node index-smoke.mjs` against the local production build on port 3001 with provider keys configured. This uses live API quota. The test covers all sizes, filters, responsive layouts, the wallet picker, shared pool simulation and Ghost Gains export.
 
 The shared pool scenario uses assumed reserves and a constant product model. It illustrates order sensitivity and cannot predict actual execution. Ghost Gains images omit wallet addresses but include financial amounts.
+
+### Public discovery and history
+
+Open any row and select Liquidity history. Public pages at `/markets/<mint>` support independent size checks even when a token rotates out of the Index. Trending candidates require at least $50,000 in reported pool reserves. This filter cannot establish token legitimacy.
+
+The Supabase migration 20261214_index.sql uses the existing pg_net and pg_cron extensions to fetch one $10,000 Index board hourly and collect it two minutes later. Samples contain timestamp and mint recovery ratios only. Anonymous users have read access to samples. Seven days are retained. The leaderboard compares the last two samples if they are 50–70 minutes apart and the latest is under 90 minutes old. Assets missing either quote are excluded. For self-hosting, update the production URL, Supabase REST origin and publishable key. Run `node discovery-smoke.mjs` on port 3001 with a populated history table and live providers. Chart gaps and decline ordering use browser-local test fixtures.

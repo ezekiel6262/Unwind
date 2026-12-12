@@ -35,3 +35,18 @@ it("depletes the pool and conserves aggregate output across sale orders", () => 
   expect(+a[0] + +a[1]).toBeCloseTo(+b[0] + +b[1], 5);
   expect(() => simulateQueue(["10"], "10")).toThrow();
 });
+import { declines } from "./market";
+it("compares only paired hourly quotes and ranks by percentage point drop", () => {
+  const rows = basket.map((r) => ({ ...r, status: "quoted" as const }));
+  const [a, b, c] = basket.map((t) => t.mint);
+  const samples = [
+    { sampled: 3600000, recovery: { [a]: 0.89, [b]: 0.7, [c]: 0.1 } },
+    { sampled: 0, recovery: { [a]: 0.9, [b]: 0.8 } },
+  ];
+  expect(declines(samples, rows, 3600000).map((r) => r.mint)).toEqual([b, a]);
+  expect(declines(samples, rows, 10000000)).toEqual([]);
+  expect(declines(samples.slice(1), rows, 0)).toEqual([]);
+  expect(
+    declines([{ ...samples[0], sampled: 7200000 }, samples[1]], rows, 7200000),
+  ).toEqual([]);
+});

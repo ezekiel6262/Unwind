@@ -1,4 +1,5 @@
 "use client";
+import { Movers } from "./History";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { basket, sizes, median, type Board, type Row } from "../../lib/market";
@@ -127,8 +128,8 @@ export default function BoardView() {
           <div className="eyebrow">Solana / Market depth</div>
           <h1>Unwind Index</h1>
           <p>
-            Sell the same dollar amount across {basket.length} assets. Which
-            ones return the most USDC?
+            Sell the same dollar amount across {all.length || basket.length}{" "}
+            assets. Which ones return the most USDC?
           </p>
         </div>
         <section className="card">
@@ -187,6 +188,7 @@ export default function BoardView() {
             </div>
           )}
         </section>
+        {board && <Movers rows={all} />}
         {error ? (
           <div className="alertbox" role="alert">
             {error}
@@ -218,7 +220,7 @@ export default function BoardView() {
                 value={sector}
                 onChange={(e) => filter(e.target.value)}
               >
-                {["All", ...new Set(basket.map((r) => r.sector))].map((s) => (
+                {["All", ...new Set(all.map((r) => r.sector))].map((s) => (
                   <option key={s} value={s}>
                     {s === "All" ? "All sectors" : s}
                   </option>
@@ -320,6 +322,12 @@ export default function BoardView() {
                         <div className="between">
                           <b>{r.name}</b>
                           <a
+                            className="btn primary"
+                            href={"/markets/" + r.mint}
+                          >
+                            Liquidity history ↗
+                          </a>
+                          <a
                             target="_blank"
                             rel="noreferrer"
                             className="caption"
@@ -387,11 +395,13 @@ export default function BoardView() {
           </>
         )}
         <footer>
-          Curated Solana basket. Each input uses the CoinGecko onchain USD
-          price, rounded down to whole base units. Value kept compares an
-          independent Jupiter quote to that input at USDC parity. Prices may lag
-          and results can exceed 100%. Missing quotes are excluded. Quotes
-          expire after 30 seconds. Network fees excluded. No trade is submitted.
+          Eight core tokens plus up to four trending Solana tokens from
+          CoinGecko pools with at least $50k in reserves. Verify the mint before
+          use. Each input uses the CoinGecko onchain USD price, rounded down to
+          whole base units. Value kept compares an independent Jupiter quote to
+          that input at USDC parity. Prices may lag and results can exceed 100%.
+          Missing quotes are excluded. Quotes expire after 30 seconds. Network
+          fees excluded. No trade is submitted.
         </footer>
       </main>
     </div>
