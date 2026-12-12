@@ -21,7 +21,7 @@ export const meta: Record<string, string[]> = {
   ],
   receipt: [
     "Share a liquidity receipt",
-    "Print a read-only snapshot of your current estimate.",
+    "Print an unsigned estimate or sign a shareable Liquidity Passport.",
   ],
   more: [
     "More tools",

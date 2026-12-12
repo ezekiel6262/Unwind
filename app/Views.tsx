@@ -1,3 +1,4 @@
+import { Passport } from "./Passport";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Decimal from "decimal.js";
@@ -676,6 +677,17 @@ export function Receipt({ p }: Props) {
         <div className="uw-tear" />
       </div>
       <div className="card">
+        {p.wallet !== "EXAMPLE" ? (
+          <div className="noprint">
+            <Passport p={p} />
+            <hr style={{ border: "1px solid #262d36", marginTop: 24 }} />
+          </div>
+        ) : (
+          <p>
+            Analyse a wallet you control to sign a Liquidity Passport. Example
+            receipts are print-only.
+          </p>
+        )}
         <h2>Save a snapshot</h2>
         <p>
           This unsigned receipt does not prove ownership, lock funds or promise

@@ -20,7 +20,7 @@ Jupiter exact-input USDC quotes are summed independently. Network fees, route ov
 
 ## Scope
 
-No trades, signatures, private keys, guaranteed proceeds, remote monitoring, paid subscriptions, public receipt verification or background jobs. Printed receipts are unsigned. Stress, cash, unlock, size tests and exit schedules use the supplied illustrative constant-product model in JS numbers. Live portfolio arithmetic uses Decimal.js. The Why view interpolates log-spaced quote samples. Longer-term depth, correlated sales, Token-2022 extensions and venue-specific reserve simulation need additional validation. The API limiter is process-local and requires a trusted proxy for public deployment.
+No trades, private keys, guaranteed proceeds, remote monitoring or paid subscriptions. Printed receipts are unsigned. Stress, cash, unlock, size tests and exit schedules use the supplied illustrative constant-product model in JS numbers. Live portfolio arithmetic uses Decimal.js. The Why view interpolates log-spaced quote samples. Longer-term depth, correlated sales, Token-2022 extensions and venue-specific reserve simulation need additional validation. The API limiter is process-local and requires a trusted proxy for public deployment.
 
 ## Verify
 
@@ -35,3 +35,15 @@ Crowded Exit groups active routes by Jupiter pool address. A holding is counted 
 The exit planner uses reported CoinGecko 24h token volume as a participation assumption. Exit proceeds, stress scenarios and cash suggestions remain models. Token Check uses independent buy and sell quotes. Portfolio coverage excludes holdings without reference prices, so check the count of quoted holdings as well.
 
 For a live test, choose a public wallet with SOL and a tradable position and run `AUDIT_WALLET=address node audit.mjs` against the local production build. This calls real providers and consumes quota. Set TEST_PORT to override port 3001. Set SCREENSHOTS=1 to regenerate example screenshots during the offline smoke run.
+
+## Liquidity Passport
+
+Open Receipt for a live wallet. Prepare a new independent quote snapshot and approve the exact message in Phantom. Wallet connection alone does not authorize a receipt. The example remains print-only. The threshold view withholds the wallet address and exact proceeds from the recipient. Full and selected-asset disclosures show the public address. Never share the URL with anyone who should not see the statement.
+
+The Supabase function fetches the production Unwind portfolio endpoint itself. It binds a canonical SHA-256 snapshot hash, wallet, expiry and one-time nonce into the signed text. It checks the Ed25519 signature at publication and read time. Only the digest of a random 256-bit link token is stored. The verifier at /r accepts a URL fragment so navigation does not send the token in the request path. Verification is an explicit POST, and an atomic conditional update consumes a one-time view. Receipts are historical snapshots and cannot guarantee future execution. No transaction is signed.
+
+Storage is limited to prepared and published receipts, including the wallet address for verification. The database denies direct client access. Unsigned challenges expire in three minutes, signed links last one hour, one day or seven days, and pg_cron purges expired and consumed records every ten minutes. Watch settings and portfolio history remain browser-local.
+
+For an independent deployment, apply the migration under supabase/migrations and deploy the passports function with the supplied config. Update the Supabase URL in app/api/passport/route.ts and the trusted portfolio origin and signing domain in the function. The Edge runtime supplies its service role key. Never copy it into a client bundle. The anonymous prepare endpoint can consume provider quota. Monitor the free tier before increasing traffic.
+
+Run npm test for isolated signature and storage tests. With the local build on port 3001 run AUDIT_WALLET=address node passport-smoke.mjs using a funded public wallet with at least 1 USDC quoted equivalent. This prepares temporary challenges without signing. The smoke test uses the configured live function.
