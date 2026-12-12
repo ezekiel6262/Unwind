@@ -117,7 +117,7 @@ async function balances(wallet: string) {
   return [...map.values()];
 }
 const cgKey = process.env.COINGECKO_PRO_KEY;
-async function gecko(path: string) {
+export async function gecko(path: string) {
   const demo = process.env.COINGECKO_DEMO_KEY;
   return request(
     "https://" + (cgKey ? "pro-api" : "api") + ".coingecko.com/api/v3/" + path,

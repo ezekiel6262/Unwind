@@ -30,3 +30,21 @@ export function exposure(holdings: Holding[], example = false) {
     share: total.gt(0) ? affected.div(total).toNumber() : 0,
   };
 }
+
+// Invert each independent output against an assumed USDC reserve, normalising
+// the starting input reserve to one. Carry depleted reserves into the next sale.
+export function simulateQueue(outputs: string[], depth: string) {
+  const y = new Decimal(depth);
+  if (!y.isFinite() || y.lte(0)) throw Error("Invalid reserve");
+  let cumulative = new Decimal(0),
+    remaining = y;
+  return outputs.map((value) => {
+    const q = new Decimal(value);
+    if (q.lt(0) || q.gte(y)) throw Error("Sale outside reserve");
+    cumulative = cumulative.add(q.div(y.minus(q)));
+    const after = y.div(cumulative.add(1));
+    const got = remaining.minus(after);
+    remaining = after;
+    return got.toFixed(6);
+  });
+}

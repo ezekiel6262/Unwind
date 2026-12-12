@@ -23,7 +23,7 @@ try {
     await page.getByLabel("Minimum USDC to prove").fill("1");
     await page.getByRole("button", { name: "Prepare fresh snapshot" }).click();
     await page
-      .getByRole("button", { name: "Sign message with Phantom" })
+      .getByRole("button", { name: "Sign message with wallet" })
       .waitFor();
     assert.equal(
       await page.evaluate(

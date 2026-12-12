@@ -153,6 +153,7 @@ export default function Home() {
             fontSize: `14px`,
           }}
         >
+          <a href="/markets" style={{textDecoration:"none",color:"#B5FF63"}}>Unwind Index</a>
           <a href="#how" style={{ textDecoration: `none`, color: `#C4CAD3` }}>
             How it works
           </a>

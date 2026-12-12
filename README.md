@@ -38,7 +38,7 @@ For a live test, choose a public wallet with SOL and a tradable position and run
 
 ## Liquidity Passport
 
-Open Receipt for a live wallet. Prepare a new independent quote snapshot and approve the exact message in Phantom. Wallet connection alone does not authorize a receipt. The example remains print-only. The threshold view withholds the wallet address and exact proceeds from the recipient. Full and selected-asset disclosures show the public address. Never share the URL with anyone who should not see the statement.
+Open Receipt for a live wallet. Prepare a new independent quote snapshot and approve the exact message in a compatible Solana wallet that supports message signing. Wallet connection alone does not authorize a receipt. The example remains print-only. The threshold view withholds the wallet address and exact proceeds from the recipient. Full and selected-asset disclosures show the public address. Never share the URL with anyone who should not see the statement.
 
 The Supabase function fetches the production Unwind portfolio endpoint itself. It binds a canonical SHA-256 snapshot hash, wallet, expiry and one-time nonce into the signed text. It checks the Ed25519 signature at publication and read time. Only the digest of a random 256-bit link token is stored. The verifier at /r accepts a URL fragment so navigation does not send the token in the request path. Verification is an explicit POST, and an atomic conditional update consumes a one-time view. Receipts are historical snapshots and cannot guarantee future execution. No transaction is signed.
 
@@ -57,3 +57,13 @@ The Supabase cron task checks for due monitors every five minutes and processes 
 Silent Crash requires two successful observations below the configured exit threshold on the same mint and quantity, with neither market valuation down more than 2% from baseline. Missing routes require two no-route results. Provider failures and expired quotes skip the entire check. The next successful check may therefore span a longer interval. The score rule considers priced, quoted holdings only. Events between checks can be missed. These checks consume existing provider quotas. No paid tier was enabled. Review provider limits before expanding pilot capacity.
 
 To self-host, replace the production origins in the Guardian migration and functions, apply migrations, and deploy the guardian function with supabase/config.toml. The scheduler depends on pg_cron and pg_net. Run node guardian-smoke.mjs with the build on port 3001 for the illustrative layout test. Never publish management tokens.
+
+## Unwind Index
+
+[Open the live Index](https://unwind-ten.vercel.app/markets) · [Desktop](screens/index1440.png) · [Mobile](screens/index390.png)
+
+Compare eight curated Solana assets at five hypothetical sale sizes from $100 to $1 million. Each row uses CoinGecko pricing and an independent Jupiter quote into USDC. Different sampling times can produce values above 100%. Unavailable quotes and missing routes are excluded from rankings. Changes compare the same size in the same browser after at least 30 seconds. Sharing a link opens that size with fresh data.
+
+Run `node index-smoke.mjs` against the local production build on port 3001 with provider keys configured. This uses live API quota. The test covers all sizes, filters, responsive layouts, the wallet picker, shared pool simulation and Ghost Gains export.
+
+The shared pool scenario uses assumed reserves and a constant product model. It illustrates order sensitivity and cannot predict actual execution. Ghost Gains images omit wallet addresses but include financial amounts.

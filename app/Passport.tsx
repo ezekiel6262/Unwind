@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { WalletButton, type WalletChoice } from "./Wallet";
 import bs58 from "bs58";
 import { QRCodeSVG } from "qrcode.react";
 import type { PortfolioAssessment } from "../handoff/logic/types";
@@ -87,7 +88,7 @@ export function Passport({ p }: { p: PortfolioAssessment }) {
     [busy, wait] = useState(false),
     [err, fail] = useState(""),
     [copied, copy] = useState(false);
-  async function proceed() {
+  async function proceed(choice?: WalletChoice) {
     wait(true);
     fail("");
     try {
@@ -109,18 +110,10 @@ export function Passport({ p }: { p: PortfolioAssessment }) {
         save(data);
         return;
       }
-      const { PhantomWalletAdapter } =
-        await import("@solana/wallet-adapter-phantom");
-      const adapter = new PhantomWalletAdapter();
-      if (adapter.readyState !== "Installed")
-        throw Error("Open this wallet in a browser with Phantom installed.");
-      await adapter.connect();
-      if (adapter.publicKey?.toBase58() !== p.wallet)
-        throw Error("Select the wallet shown here in Phantom before signing.");
+      if (!choice) throw Error("Choose a wallet first.");
+      const account = await choice.connect(p.wallet);
       const signature = bs58.encode(
-        await adapter.signMessage(
-          new TextEncoder().encode(challenge.statement),
-        ),
+        await account.sign(new TextEncoder().encode(challenge.statement)),
       );
       const { token } = await send<{ token: string }>({
         action: "issue",
@@ -141,8 +134,8 @@ export function Passport({ p }: { p: PortfolioAssessment }) {
         <>
           <p>
             Choose what to share. Unwind fetches fresh quotes and stores a
-            pending snapshot for three minutes. Sign a free message in Phantom
-            to issue the link.
+            pending snapshot for three minutes. Sign a free message in your
+            wallet to issue the link.
           </p>
           <div className="flexrow">
             {[
@@ -298,19 +291,18 @@ export function Passport({ p }: { p: PortfolioAssessment }) {
           </button>
         </>
       )}
-      {!link && (
-        <button
-          className="primary"
-          disabled={busy || (!challenge && mode === "some" && !mints.length)}
-          onClick={proceed}
-        >
-          {busy
-            ? "Working…"
-            : challenge
-              ? "Sign message with Phantom"
-              : "Prepare fresh snapshot"}
-        </button>
-      )}
+      {!link &&
+        (challenge ? (
+          <WalletButton sign disabled={busy} onPick={proceed} />
+        ) : (
+          <button
+            className="primary"
+            disabled={busy || (mode === "some" && !mints.length)}
+            onClick={() => proceed()}
+          >
+            {busy ? "Working…" : "Prepare fresh snapshot"}
+          </button>
+        ))}
       {err && (
         <div role="alert" className="red">
           {err}

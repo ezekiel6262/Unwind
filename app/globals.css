@@ -520,3 +520,117 @@ button {
     font-size: 12px;
   }
 }
+.indexPage .titleblock {
+  padding-bottom: 4px;
+}
+.indexPage select {
+  background: #11151a;
+  color: #f5f7fa;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid #303944;
+  border-radius: 12px;
+  min-height: 44px;
+}
+.indexPage .marketRow {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  grid-template-columns: 1.1fr 1fr 1fr 0.7fr 1fr;
+  text-align: left;
+  gap: 20px;
+}
+.indexPage .indexTable {
+  gap: 0;
+}
+.marketRow.eyebrow {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #303944;
+}
+.marketRow .ticker {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.marketRow .ticker img {
+  border-radius: 50%;
+}
+.marketRow .bar {
+  height: 5px;
+  margin-top: 5px;
+}
+.indexPage .rule:last-of-type {
+  border: 0;
+}
+.indexPage .rule .inset {
+  margin-top: 16px;
+}
+.indexPage button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (max-width: 720px) {
+  .indexPage .marketRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .indexPage .marketRow > :nth-child(2n) {
+    text-align: right;
+  }
+  .indexPage .marketRow > :nth-child(5),
+  .indexPage .marketRow.eyebrow {
+    display: none;
+  }
+  .indexPage .marketRow > :nth-child(2):before {
+    content: "USDC out ";
+    font-size: 11px;
+    color: #929ba8;
+    display: block;
+  }
+  .indexPage .marketRow > :nth-child(4):before {
+    content: "Change ";
+    font-size: 11px;
+    color: #929ba8;
+  }
+  .indexPage .rule .marketRow > :nth-child(3) {
+    display: flex;
+    flex-direction: column;
+  }
+  .indexPage input {
+    flex-basis: 100% !important;
+  }
+  .indexPage .ticker {
+    gap: 6px;
+  }
+  .indexPage .pill {
+    padding: 8px 11px;
+  }
+  .indexPage .flexrow {
+    gap: 6px;
+  }
+  .indexPage .card {
+    padding: 16px;
+  }
+  .indexPage select {
+    font-size: 13px;
+    flex: 1;
+  }
+}
+.dash .walletBox {
+  color: white;
+  width: min(420px, 92vw);
+  margin: auto;
+}
+.dash .walletBox:not([open]) {
+  display: none;
+}
+.walletBox::backdrop {
+  background: #000b;
+}
+@media (max-width: 720px) {
+  .dash header .connect {
+    display: block;
+    order: 4;
+    flex-basis: 100%;
+  }
+}

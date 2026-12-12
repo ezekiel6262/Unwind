@@ -252,6 +252,9 @@ export function Worth({ p, url }: Props & Nav) {
         )}
       </div>
       <GuardianLink wallet={p.wallet} href={url("watch")} />
+      <a href="/markets" className="btn">
+        Compare markets on the Unwind Index ↗
+      </a>
       <History p={p} />
     </>
   );

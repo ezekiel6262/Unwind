@@ -7,6 +7,7 @@ import { meta } from "./meta";
 import fixture from "../handoff/fixtures/example-wallet.json";
 import type { PortfolioAssessment as Portfolio } from "../handoff/logic/types";
 import { Worth, Why, Tools, TokenCheck, Receipt } from "./Views";
+import { WalletButton, type WalletChoice } from "./Wallet";
 import { Guardian } from "./Guardian";
 import { Planner } from "./Planner";
 const sample = { ...fixture, ...fixture.totals } as Portfolio;
@@ -85,17 +86,12 @@ export default function Dashboard() {
     }
     location.assign("/app/" + a);
   }
-  async function connect() {
+  async function connect(w: WalletChoice) {
     try {
-      const { PhantomWalletAdapter } =
-        await import("@solana/wallet-adapter-phantom");
-      const adapter = new PhantomWalletAdapter();
-      if (adapter.readyState !== "Installed") throw Error();
-      await adapter.connect();
-      if (adapter.publicKey) analyse(adapter.publicKey.toBase58());
+      analyse((await w.connect()).address);
     } catch {
       fail(
-        "Could not connect Phantom. Unlock the extension or paste a public address.",
+        "Connection cancelled or unavailable. Unlock your wallet or paste a public address.",
       );
     }
   }
@@ -167,9 +163,7 @@ export default function Dashboard() {
                       : "Refresh"}
             </button>
           )}
-          <button className="connect" onClick={connect}>
-            Connect wallet
-          </button>
+          <WalletButton onPick={connect} />
         </div>
       </header>
       {nav(false)}

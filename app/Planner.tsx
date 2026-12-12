@@ -1,3 +1,4 @@
+import { GhostCard } from "./GhostCard";
 import { Crowded, Volume } from "./Routes";
 import { useState } from "react";
 import Decimal from "decimal.js";
@@ -409,19 +410,23 @@ export function Planner({
                   [
                     "Covered market",
                     "Quoted",
-                    runway ? "Panic model" : "Ghost gains",
+                    runway
+                      ? "Panic model"
+                      : +p.liquidityGap < 0
+                        ? "Quote premium"
+                        : "Ghost gains",
                   ][i]
                 }
                 value={
                   runway
                     ? (v / target).toFixed(1) + " months"
-                    : usd(i === 2 ? v : v - target)
+                    : usd(i === 2 ? Math.abs(v) : v - target)
                 }
               />
             ))}
           </div>
         )}
-        {runway && note}
+        {runway ? note : target > 0 && <GhostCard p={p} cost={target} />}
       </section>
     );
   }
@@ -429,6 +434,9 @@ export function Planner({
   if (tab === "tenk")
     return (
       <section className="card">
+        <a className="green" href="/markets">
+          Open the live Unwind Index ↗
+        </a>
         <Amount label="Test size ($)" v={target} set={set} />
         {target > 0 &&
           [...tokens]

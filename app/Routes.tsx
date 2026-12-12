@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Decimal from "decimal.js";
 import type { Holding, PortfolioAssessment } from "../handoff/logic/types";
-import { exposure } from "../lib/exposure";
+import { exposure, simulateQueue } from "../lib/exposure";
 import { Fact, Source, pct, usd } from "./Views";
 export function Volume({ h, share }: { h: Holding; share: number }) {
   const [volume, set] = useState<number | null | undefined>(
@@ -192,6 +192,7 @@ export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
             {list.map((h) => h.symbol).join(" + ")}
           </div>
         ))}
+        <Sequential eligible={eligible} demo={demo} />
         <Source />
       </section>
       <section className="stack" style={{ alignContent: "start" }}>
@@ -224,5 +225,94 @@ export function Crowded({ p, now }: { p: PortfolioAssessment; now: number }) {
         )}
       </section>
     </div>
+  );
+}
+function Sequential({
+  eligible,
+  demo,
+}: {
+  eligible: Holding[];
+  demo: boolean;
+}) {
+  const [reverse, toggle] = useState(false),
+    [multiple, depth] = useState(5);
+  const groups = new Map<string, Holding[]>();
+  for (const h of eligible) {
+    const q = h.quote!;
+    if (!demo && q.route.filter((m) => m === "USDC").length !== 1) continue;
+    const key = demo ? q.venues.at(-1) : q.pools?.at(-1);
+    if (key) groups.set(key, [...(groups.get(key) || []), h]);
+  }
+  const shared = [...groups].filter(([, rows]) => rows.length > 1);
+  return (
+    <section className="card">
+      <span className="eyebrow">Scenario · Constant-product model</span>
+      <h2>What if we sell in sequence?</h2>
+      {!shared.length ? (
+        <p>
+          No shared final pool with a single USDC exit was found. Split exits
+          are excluded.
+        </p>
+      ) : (
+        <>
+          <p>
+            {demo
+              ? "Example only. Assume the two Orca routes end in one pool. "
+              : ""}
+            Model each shared final pool with a hypothetical USDC reserve.
+            Earlier sales reduce the next seller’s proceeds. This ignores
+            refill, rerouting and upstream effects.
+          </p>
+          <label>
+            Assumed reserve: {multiple}× combined quotes
+            <input
+              type="range"
+              min="2"
+              max="30"
+              value={multiple}
+              onChange={(e) => depth(+e.target.value)}
+            />
+          </label>
+          <button onClick={() => toggle(!reverse)}>Reverse sale order</button>
+          {shared.map(([pool, positions]) => {
+            const sorted = reverse ? positions.slice().reverse() : positions;
+            const outputs = sorted.map((h) => h.quote!.proceeds);
+            const sum = Decimal.sum(...outputs),
+              reserve = sum.mul(multiple);
+            const results = simulateQueue(outputs, reserve.toString());
+            return (
+              <div key={pool} className="stack">
+                <small>
+                  {pool.slice(0, 10)} · Assumed reserve{" "}
+                  {usd(reserve.toString())}
+                </small>
+                {sorted.map((h, i) => (
+                  <div key={h.mint} className="between rule">
+                    <b>
+                      {i + 1}. {h.symbol}
+                    </b>
+                    <span className="num">
+                      {usd(outputs[i])} → {usd(results[i])}
+                    </span>
+                  </div>
+                ))}
+                <Fact
+                  title="Estimated extra loss on these sales"
+                  value={usd(
+                    Decimal.max(0, sum.minus(Decimal.sum(...results))).toFixed(
+                      6,
+                    ),
+                  )}
+                />
+              </div>
+            );
+          })}
+          <small>
+            This scenario does not change your Unwind Score. It is not a
+            pool-specific execution forecast.
+          </small>
+        </>
+      )}
+    </section>
   );
 }
