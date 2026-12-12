@@ -1,0 +1,35 @@
+{
+  "name": "unwind",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "vitest run",
+    "build": "next build --webpack",
+    "dev": "node --use-env-proxy node_modules/next/dist/bin/next dev --webpack",
+    "start": "node --use-env-proxy node_modules/next/dist/bin/next start",
+    "smoke": "node smoke.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@solana/wallet-adapter-phantom": "^0.9.30",
+    "@solana/web3.js": "^1.99.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "bs58": "^6.0.0",
+    "decimal.js": "^10.6.0",
+    "geist": "^1.10.0",
+    "next": "^16.5.1",
+    "playwright": "^1.66.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,66 @@
+/* Unwind design tokens as CSS variables. Import once in app/globals.css. */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --uw-bg: #090B0E;
+  --uw-bg-sunken: #0C0F13;
+  --uw-surface: #11151A;
+  --uw-surface-raised: #191F26;
+  --uw-line: #1F252D;
+  --uw-line-strong: #262D36;
+  --uw-line-muted: #1B2028;
+  --uw-skeleton: #1A1F26;
+
+  --uw-text: #F5F7FA;
+  --uw-text-soft: #C4CAD3;
+  --uw-text-muted: #A9B1BC;
+  --uw-text-subtle: #929BA8;
+  --uw-text-faint: #5B636E;
+
+  --uw-accent: #B5FF63;
+  --uw-accent-hover: #C9FF8A;
+  --uw-accent-tint: #141A10;
+  --uw-warning: #FFB547;
+  --uw-warning-tint: #211C10;
+  --uw-warning-chip: #2A2111;
+  --uw-critical: #FF626D;
+  --uw-critical-soft: #FF9AA1;
+  --uw-critical-tint: #1B1214;
+  --uw-critical-line: #5A2328;
+  --uw-info: #958CFF;
+  --uw-info-tint: #17152A;
+  --uw-info-line: #3A3566;
+  --uw-chart-market: #7D8590;
+
+  --uw-paper: #EEEBE3;
+  --uw-ink: #15171A;
+  --uw-ink-soft: #55595F;
+  --uw-ink-rule: #9A9A94;
+
+  --uw-font-sans: Geist, Inter, system-ui, sans-serif;
+  --uw-font-mono: "Geist Mono", "IBM Plex Mono", monospace;
+
+  --uw-radius-card: 22px;
+  --uw-radius-control: 12px;
+  --uw-page-max: 1240px;
+  --uw-page-pad: clamp(16px, 3vw, 32px);
+}
+
+html, body { background: var(--uw-bg); color: var(--uw-text); font-family: var(--uw-font-sans); }
+.num { font-family: var(--uw-font-mono); font-variant-numeric: tabular-nums; }
+
+/* Receipt zigzag tear edge */
+.uw-tear {
+  height: 14px;
+  background:
+    linear-gradient(135deg, var(--uw-paper) 7px, transparent 0) 0 0 / 14px 14px repeat-x,
+    linear-gradient(225deg, var(--uw-paper) 7px, transparent 0) 0 0 / 14px 14px repeat-x;
+}
+
+/* Receipt print-in, once */
+@keyframes uw-print { from { transform: translateY(-92%); } to { transform: translateY(0); } }
+.uw-print { animation: uw-print 1.6s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .uw-print { animation: none; } }
+
+/* Gap hatch used in the gap bar */
+.uw-hatch { background: repeating-linear-gradient(135deg, var(--uw-critical) 0 3px, #3A1C20 3px 7px); }

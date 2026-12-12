@@ -1,0 +1,53 @@
+{
+  "_note": "Illustrative fixture from the product brief. Token A, B and C are placeholders, not real tokens. Never ship fixture data as live data; label it as an example in the UI.",
+  "wallet": "EXAMPLE",
+  "settlement": "USDC",
+  "quotedAt": "2026-12-12T14:40:08Z",
+  "holdings": [
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL", "decimals": 9, "rawAmount": "300000000000",
+      "referencePrice": "150.00", "marketValue": "45000", "status": "quoted",
+      "quote": { "proceeds": "44945", "priceImpactPct": 0.24, "route": ["SOL", "USDC"], "venues": ["Orca"], "quotedAt": "2026-12-12T14:40:08Z", "expiresAt": "2026-12-12T14:40:38Z" },
+      "pool": { "depthUsdc": "36773181", "volume24h": "1900000000" },
+      "confidence": "high", "warnings": []
+    },
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC", "decimals": 6, "rawAmount": "15000000000",
+      "referencePrice": "1.00", "marketValue": "15000", "status": "quoted", "isStable": true,
+      "quote": { "proceeds": "15000", "priceImpactPct": 0, "route": ["USDC"], "venues": [], "quotedAt": "2026-12-12T14:40:08Z", "expiresAt": "2026-12-12T14:40:38Z" }
+    },
+    {
+      "mint": "<TOKEN_A_MINT>",
+      "symbol": "TOKEN A", "decimals": 6, "rawAmount": "2500000000000",
+      "referencePrice": "0.048", "marketValue": "120000", "status": "quoted",
+      "quote": { "proceeds": "37500", "priceImpactPct": 90.2, "route": ["TOKEN A", "SOL", "USDC"], "venues": ["Raydium", "Orca"], "quotedAt": "2026-12-12T14:40:08Z", "expiresAt": "2026-12-12T14:40:38Z" },
+      "pool": { "depthUsdc": "54545", "volume24h": "142857" },
+      "confidence": "medium", "warnings": ["Thin pool and a two-hop route."]
+    },
+    {
+      "mint": "<TOKEN_B_MINT>",
+      "symbol": "TOKEN B", "decimals": 6, "rawAmount": "50000000000",
+      "referencePrice": "1.30", "marketValue": "65000", "status": "quoted",
+      "quote": { "proceeds": "19240", "priceImpactPct": 91.2, "route": ["TOKEN B", "USDC"], "venues": ["Meteora"], "quotedAt": "2026-12-12T14:40:08Z", "expiresAt": "2026-12-12T14:40:38Z" },
+      "pool": { "depthUsdc": "27330", "volume24h": "60000" },
+      "confidence": "low", "warnings": ["34% of 24h volume comes from 3 wallets trading with each other."]
+    },
+    {
+      "mint": "<TOKEN_C_MINT>",
+      "symbol": "TOKEN C", "decimals": 6, "rawAmount": "2500000000000",
+      "referencePrice": "0.0032", "marketValue": "8000", "status": "no_route"
+    }
+  ],
+  "totals": {
+    "marketValueTotal": "253000",
+    "coveredMarketValue": "245000",
+    "quotedValue": "116685",
+    "liquidityGap": "128315",
+    "unquotedValue": "8000",
+    "score": 48,
+    "coverage": 0.968,
+    "sequential": false
+  }
+}
