@@ -56,7 +56,7 @@ export function GhostCard({
       "#a9b1bc",
     );
     line(
-      "CoinGecko prices · Jupiter quotes · unwind-ten.vercel.app",
+      "CoinGecko prices · Jupiter quotes · unwind.scionhub.xyz",
       65,
       633,
       24,

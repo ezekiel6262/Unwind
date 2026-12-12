@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
     const x = input.data;
     if (x.action === "prepare") {
       const response = await fetch(
-        "https://unwind-ten.vercel.app/api/portfolio/" + x.wallet,
+        "https://unwind.scionhub.xyz/api/portfolio/" + x.wallet,
         {
           cache: "no-store",
           redirect: "error",
@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
       };
       const digest = await hash(canonical(snapshot));
       const statement = [
-        "Unwind | unwind-ten.vercel.app",
+        "Unwind | unwind.scionhub.xyz",
         "Prove wallet control and share a liquidity snapshot.",
         "Wallet: " + x.wallet,
         "Disclosure: " + x.mode + " | " + snapshot.value + " USDC",

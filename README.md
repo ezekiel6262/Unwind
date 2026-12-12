@@ -26,7 +26,7 @@ No trades, private keys, guaranteed proceeds or paid subscriptions. Printed rece
 
 Run `npm test` and `npm run build`. Start the production build with `npm start -- -p 3001` then run `npm run smoke` in a separate terminal. Set CHROMIUM_PATH if Chromium is not installed at /usr/bin/chromium. Screenshots go into screens/. Unit tests mock external providers. Check a known funded public address with configured providers and compare a matching raw amount against Jupiter before presenting live results.
 
-[Live homepage](https://unwind-ten.vercel.app/) · [Sample portfolio and fingerprint](DEMO.md)
+[Live homepage](https://unwind.scionhub.xyz/) · [Sample portfolio and fingerprint](DEMO.md)
 
 ## Audit and live checks
 
@@ -60,7 +60,7 @@ To self-host, replace the production origins in the Guardian migration and funct
 
 ## Unwind Index
 
-[Open the live Index](https://unwind-ten.vercel.app/markets) · [Desktop](screens/index1440.png) · [Mobile](screens/index390.png)
+[Open the live Index](https://unwind.scionhub.xyz/markets) · [Desktop](screens/index1440.png) · [Mobile](screens/index390.png)
 
 Compare eight core assets and up to four rotating CoinGecko trending Solana tokens at five hypothetical sale sizes from $100 to $1 million. Each row uses CoinGecko pricing and an independent Jupiter quote into USDC. Different sampling times can produce values above 100%. Unavailable quotes and missing routes are excluded from rankings. Changes compare the same size in the same browser after at least 30 seconds. Sharing a link opens that size with fresh data.
 

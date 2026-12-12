@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       );
       if (!watch) return gone();
       const result = await fetch(
-        "https://unwind-ten.vercel.app/api/portfolio/" + watch.wallet,
+        "https://unwind.scionhub.xyz/api/portfolio/" + watch.wallet,
         {
           cache: "no-store",
           redirect: "error",
