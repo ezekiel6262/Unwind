@@ -63,7 +63,11 @@ export function median(rows: Row[]) {
       : (values[i] + values[i - 1]) / 2;
 }
 
-export type Sample = { sampled: number; recovery: Record<string, number> };
+export type Sample = {
+  prices?: Record<string, string> | null;
+  sampled: number;
+  recovery: Record<string, number>;
+};
 export function declines(samples: Sample[], rows: Row[], now: number) {
   const [latest, prior] = samples;
   if (
@@ -81,4 +85,43 @@ export function declines(samples: Sample[], rows: Row[], now: number) {
         : [];
     })
     .sort((a, b) => b.loss - a.loss);
+}
+
+export function radar(samples: Sample[], mints: string[], now: number) {
+  const [end, start] = samples;
+  if (
+    !start ||
+    end.sampled > now ||
+    now - end.sampled > 5400000 ||
+    Math.abs(end.sampled - start.sampled - 3600000) > 600000
+  )
+    return [];
+  return mints
+    .flatMap((mint) => {
+      const p = start.prices?.[mint],
+        q = end.prices?.[mint],
+        before = start.recovery[mint],
+        after = end.recovery[mint];
+      if (
+        !p ||
+        !q ||
+        ![Number(p), Number(q), before, after].every(
+          (v) => Number.isFinite(v) && v > 0,
+        )
+      )
+        return [];
+      const move = new D(q).div(p).minus(1).times(100);
+      const drop = new D(before).minus(after).times(100);
+      return [
+        {
+          mint,
+          before,
+          after,
+          move: move.toNumber(),
+          drop: drop.toNumber(),
+          warning: move.abs().lte(1) && drop.gte(2),
+        },
+      ];
+    })
+    .sort((a, b) => b.drop - a.drop);
 }

@@ -50,3 +50,37 @@ it("compares only paired hourly quotes and ranks by percentage point drop", () =
     declines([{ ...samples[0], sampled: 7200000 }, samples[1]], rows, 7200000),
   ).toEqual([]);
 });
+import { radar, type Sample } from "./market";
+const pair: Sample[] = [
+  {
+    sampled: 3600000,
+    recovery: { a: 0.96, b: 0.92, c: 0.89 },
+    prices: { a: "1.01", b: "0.99", c: "1.011" },
+  },
+  {
+    sampled: 0,
+    recovery: { a: 0.98, b: 0.96, c: 0.99 },
+    prices: { a: "1", b: "1", c: "1" },
+  },
+];
+it("flags inclusive limits in order and excludes moving prices", () => {
+  expect(
+    radar(pair, ["a", "b", "c"], 3600000)
+      .filter((r) => r.warning)
+      .map((r) => r.mint),
+  ).toEqual(["b", "a"]);
+  expect(radar(pair, ["a"], 3600000)[0].drop).toBe(2);
+});
+it("suppresses stale, missing, future and unpaired observations", () => {
+  for (const time of [3500000, 9100000])
+    expect(radar(pair, ["a"], time)).toEqual([]);
+  for (const patch of [
+    { prices: null },
+    { prices: { a: "0" } },
+    { recovery: {} },
+    { sampled: 2000000 },
+  ])
+    expect(radar([pair[0], { ...pair[1], ...patch }], ["a"], 3600000)).toEqual(
+      [],
+    );
+});
