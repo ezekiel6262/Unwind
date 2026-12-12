@@ -125,3 +125,21 @@ export function radar(samples: Sample[], mints: string[], now: number) {
     })
     .sort((a, b) => b.drop - a.drop);
 }
+
+// A later batch may finish after early quotes expire.
+export function freshRows(rows: Row[], now: number): Row[] {
+  return ranked(
+    rows.map((r) =>
+      r.status === "quoted" && (r.time === undefined || now - r.time >= 30000)
+        ? {
+            ...r,
+            status: "expired" as const,
+            time: undefined,
+            out: undefined,
+            kept: undefined,
+            venues: undefined,
+          }
+        : r,
+    ),
+  );
+}

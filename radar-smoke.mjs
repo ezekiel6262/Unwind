@@ -32,7 +32,7 @@ try {
             status: "quoted",
             kept: 0.95,
             out: "9500",
-            time: Date.now(),
+            time: Date.now() - 29000,
           },
         ],
       },
@@ -45,6 +45,8 @@ try {
   await card.getByRole("link").click();
   await page.waitForURL("**/markets/" + mint);
   await card.getByText(/98.00% → 95.00%/).waitFor();
+  await page.getByText(/Quote expired/).waitFor();
+  assert.equal(await page.getByText("$9,500", { exact: true }).count(), 0);
   assert.equal(
     await page.evaluate(() => document.documentElement.scrollWidth),
     360,

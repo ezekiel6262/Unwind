@@ -479,6 +479,10 @@ export default function Home() {
                     marginTop: `4px`,
                   }}
                 >
+                  <span>Unquoted value</span>
+                  <span>-$8,000</span>
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between",marginTop:"4px"}}>
                   <span>Liquidity gap</span>
                   <span>-$128,315</span>
                 </div>
@@ -492,7 +496,7 @@ export default function Home() {
                     fontWeight: `600`,
                   }}
                 >
-                  <span>YOU'D RECEIVE</span>
+                  <span>QUOTED TOTAL</span>
                   <span style={{ fontSize: `26px`, letterSpacing: `-0.02em` }}>
                     $116,685
                   </span>
@@ -504,7 +508,7 @@ export default function Home() {
                     textAlign: `right`,
                   }}
                 >
-                  in USDC, quoted now
+                  in USDC · example
                 </div>
                 <div
                   style={{ borderTop: `1px dashed #9A9A94`, margin: `14px 0` }}
@@ -548,7 +552,7 @@ export default function Home() {
                       maxWidth: `150px`,
                     }}
                   >
-                    96.8% valued
+                    96.8% covered
                     <br />1 holding unquoted, not zeroed
                   </div>
                 </div>
@@ -973,8 +977,7 @@ export default function Home() {
                   fontFamily: `var(--font-geist-mono), monospace`,
                 }}
               >
-                Illustrative example. In the app every point is a live sell
-                quote.
+                Example curve. For live wallets, Unwind estimates intermediate values between Jupiter quotes.
               </div>
             </div>
           </div>

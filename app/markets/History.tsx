@@ -272,7 +272,14 @@ export function Token({ mint }: { mint: string }) {
   const [size, set] = useState(10000),
     [row, show] = useState<Row>(),
     [failed, fail] = useState(false),
-    [tick, refresh] = useState(0);
+    [tick, refresh] = useState(0),
+    [clock, setClock] = useState(0);
+  useEffect(() => {
+    setClock(Date.now());
+    const id = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const expired = row?.time !== undefined && clock - row.time >= 30000;
   useEffect(() => {
     let active = true;
     show(undefined);
@@ -337,14 +344,21 @@ export function Token({ mint }: { mint: string }) {
           {row ? (
             <>
               <div className="facts">
-                <Fact title="USDC out" value={usd(row.out)} />
+                <Fact title="USDC out" value={expired ? "—" : usd(row.out)} />
                 <Fact
                   title="Value kept"
-                  value={row.kept === undefined ? "—" : pct(row.kept)}
+                  value={
+                    expired || row.kept === undefined ? "—" : pct(row.kept)
+                  }
                 />
                 <Fact title="Token price" value={usd(row.price)} />
                 <Fact title="24h volume" value={usd(row.volume)} />
               </div>
+              {expired && (
+                <div className="amber" role="status">
+                  Quote expired. Refresh for a new estimate.
+                </div>
+              )}
               <small>
                 {row.time
                   ? date(row.time) + " · " + row.venues?.join(" · ")

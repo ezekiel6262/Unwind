@@ -1,7 +1,7 @@
 import { gecko, quote, limited } from "../../../lib/engine";
 import {
   basket,
-  ranked,
+  freshRows,
   sizes,
   position,
   type Row,
@@ -130,10 +130,11 @@ async function build(size: number, mint?: string): Promise<Board> {
   const rows: Row[] = [];
   for (let i = 0; i < assets.length; i += 4)
     rows.push(...(await Promise.all(assets.slice(i, i + 4).map(run))));
+  const fresh = freshRows(rows, Date.now());
   return {
     size,
-    rows: ranked(rows),
-    time: Math.min(Date.now(), ...rows.map((r) => r.time ?? Date.now())),
+    rows: fresh,
+    time: Math.min(Date.now(), ...fresh.map((r) => r.time ?? Date.now())),
   };
 }
 const flights = new Map<number, Promise<Board>>();

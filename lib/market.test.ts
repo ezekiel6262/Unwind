@@ -84,3 +84,21 @@ it("suppresses stale, missing, future and unpaired observations", () => {
       [],
     );
 });
+import { freshRows } from "./market";
+it("drops expired quotes at batch completion before ranking and history", () => {
+  const row: Row = {
+    ...basket[0],
+    status: "quoted",
+    time: 1,
+    out: "9999",
+    kept: 0.9999,
+  };
+  const rows = freshRows(
+    [row, { ...row, ...basket[1], time: 2, kept: 0.94 }],
+    30001,
+  );
+  expect(rows[0].mint).toBe(basket[1].mint);
+  expect(rows[1].status).toBe("expired");
+  expect(rows[1].out).toBeUndefined();
+  expect(median(rows)).toBe(0.94);
+});
