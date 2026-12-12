@@ -128,7 +128,7 @@ export default function Home() {
           alignItems: `center`,
         }}
       >
-        <div style={{ display: `flex`, flexDirection: `column`, gap: `28px` }}>
+        <div style={{ display: `flex`, flexDirection: `column`, gap: `22px` }}>
           <div
             style={{
               display: `inline-flex`,
@@ -152,19 +152,20 @@ export default function Home() {
                 background: `#B5FF63`,
               }}
             ></span>
-            Liquidity intelligence for Solana
+            Solana Liquidity Intelligence
           </div>
           <h1
             style={{
               margin: `0`,
-              fontSize: `clamp(42px, 6vw, 80px)`,
+              fontSize: `clamp(40px, 5.1vw, 68px)`,
+              textWrap: "balance",
               lineHeight: `0.98`,
               letterSpacing: `-0.04em`,
               fontWeight: `600`,
             }}
           >
-            Your wallet shows one number.{" "}
-            <span style={{ color: `#B5FF63` }}>The market pays another.</span>
+            How much of your crypto can you{" "}
+            <span style={{ color: `#B5FF63` }}>actually cash out?</span>
           </h1>
           <p
             style={{
@@ -175,8 +176,10 @@ export default function Home() {
               maxWidth: `520px`,
             }}
           >
-            Unwind checks sell quotes for your exact positions, then prints the
-            receipt. No signature required.
+            Your portfolio value isn’t always your exit value. Unwind analyses
+            your Solana wallet to show how much USDC you could receive if you
+            sold today, which tokens are difficult to sell, and how selling
+            different amounts affects what you get back.
           </p>
           <form
             style={{
@@ -209,7 +212,7 @@ export default function Home() {
                 required
                 name="address"
                 type="text"
-                placeholder="Paste a Solana wallet or token address"
+                placeholder="Solana wallet or token address"
                 style={{
                   height: `54px`,
                   boxSizing: `border-box`,
@@ -241,7 +244,7 @@ export default function Home() {
                 fontSize: `16px`,
               }}
             >
-              Unwind it
+              Analyse my wallet
               <svg
                 width="18"
                 height="18"
@@ -272,7 +275,15 @@ export default function Home() {
             >
               Connect a wallet →
             </a>
-            <span>Read-only. We never ask for a seed phrase.</span>
+            <a
+              href="/markets"
+              style={{ color: "#B5FF63", textUnderlineOffset: "4px" }}
+            >
+              Explore live liquidity ↗
+            </a>
+            <span style={{ flexBasis: "100%" }}>
+              Read-only · No signature required · No funds moved
+            </span>
           </div>
         </div>
 
@@ -373,7 +384,7 @@ export default function Home() {
                 color: `#C4CAD3`,
               }}
             >
-              Check my wallet →
+              Analyse my wallet →
             </div>
           </a>
           <a
@@ -1274,7 +1285,7 @@ export default function Home() {
             fontSize: `17px`,
           }}
         >
-          Check a wallet now
+          Analyse my wallet
         </a>
       </section>
 
